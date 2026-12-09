@@ -43,7 +43,7 @@ export function DealsTable({ rows, mode }: { rows: DealRow[]; mode: DealMode }) 
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="font-semibold text-gold hover:underline"
+            className="font-semibold text-cyan hover:underline"
           >
             Clear filter
           </button>
@@ -97,7 +97,7 @@ export function DealsTable({ rows, mode }: { rows: DealRow[]; mode: DealMode }) 
                   <td className="px-4 py-3">
                     {isLiveMode && row.sellerName ? (
                       <span className="inline-flex items-center gap-1.5 text-xs text-platinum-dim">
-                        <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
+                        <span className="h-1.5 w-1.5 rotate-45 bg-teal" aria-hidden />
                         {row.sellerName}
                       </span>
                     ) : (

@@ -15,14 +15,14 @@ export function ItemNameLink({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <ItemPreviewThumb urlName={urlName} itemName={name} thumb={thumb} size={32} />
+      <ItemPreviewThumb urlName={urlName} itemName={name} thumb={thumb} size={34} />
       <Link
         href={`/items/${urlName}`}
-        className="desk-interactive flex min-w-0 flex-col text-platinum hover:text-gold"
+        className="desk-interactive flex min-w-0 flex-col text-platinum hover:text-cyan"
       >
         <span className="truncate font-medium">{name}</span>
         {orphan ? (
-          <span className="text-xs font-medium tracking-wide text-amber uppercase">
+          <span className="font-display text-xs font-bold tracking-wider text-amber uppercase">
             pending sync
           </span>
         ) : null}

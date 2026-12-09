@@ -102,14 +102,14 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
     <div className="flex flex-col gap-6">
       <Link
         href="/"
-        className="desk-interactive inline-flex w-fit items-center gap-2 text-xs font-semibold text-platinum-dim hover:text-gold"
+        className="desk-interactive font-display inline-flex w-fit items-center gap-2 text-xs font-bold tracking-wider text-platinum-dim uppercase hover:text-cyan"
       >
         <ArrowLeft size={14} strokeWidth={1.75} aria-hidden />
-        Back to Workbench
+        Back to Desk
       </Link>
 
-      {/* Item Masthead */}
-      <section className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
+      {/* Item Codex Masthead */}
+      <section className="flex flex-wrap items-start justify-between gap-4 border-b border-line-strong pb-6">
         <div className="flex items-start gap-4">
           <ItemPreviewThumb
             urlName={item.urlName}
@@ -121,15 +121,15 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="heading-1">{item.itemName}</h1>
               {liveTop ? (
-                <span className="inline-flex items-center gap-1.5 rounded border border-teal/40 bg-teal/12 px-2.5 py-0.5 text-xs font-semibold text-teal">
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
+                <span className="font-display inline-flex items-center gap-1.5 border border-teal/50 bg-teal/12 px-2.5 py-0.5 text-xs font-bold tracking-wider text-teal uppercase">
+                  <span className="h-1.5 w-1.5 rotate-45 bg-teal" aria-hidden />
                   Live orders
                 </span>
               ) : null}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
               {!item.exists ? (
-                <span className="font-semibold tracking-wide text-amber uppercase">
+                <span className="font-display font-bold tracking-wider text-amber uppercase">
                   Not yet in catalog
                 </span>
               ) : (
@@ -137,13 +137,13 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                   href={wfmItemUrl(item.urlName)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="desk-interactive inline-flex items-center gap-1 font-semibold text-gold hover:underline"
+                  className="desk-interactive inline-flex items-center gap-1 font-semibold text-cyan hover:text-cyan-bright hover:underline"
                 >
                   Open on warframe.market
                   <ExternalLink size={13} strokeWidth={1.75} aria-hidden />
                 </a>
               )}
-              <span className="caption-1">Click frame to inspect full card</span>
+              <span className="caption-1">Click reticle frame to inspect full card</span>
             </div>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
         ) : (
           <Link
             href={`/login?next=${encodeURIComponent(`/items/${item.urlName}`)}`}
-            className="desk-interactive inline-flex min-h-10 items-center rounded border border-gold/50 bg-gold/12 px-4 text-xs font-semibold text-gold hover:bg-gold/20"
+            className="desk-interactive font-display inline-flex min-h-10 items-center bg-cyan px-4 text-xs font-bold tracking-wider text-void uppercase wf-chamfer-sm hover:bg-cyan-bright"
           >
             Sign in to pin
           </Link>
@@ -162,11 +162,11 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
 
       {/* Unified Telemetry Strip + Recent Price Curve */}
       <div className="grid gap-4 lg:grid-cols-[1fr_240px]">
-        <div className="grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-lg border border-line bg-void-raised sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+        <div className="grid grid-cols-2 divide-x divide-y divide-line overflow-hidden border border-line-strong bg-void-raised sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
           <div className="px-4 py-3.5">
-            <div className="label-1">{liveTop ? "Live sell" : "Lowest sell"}</div>
+            <div className="label-1 text-cyan">{liveTop ? "Live sell" : "Lowest sell"}</div>
             <div className="mt-1.5">
-              <PlatValue value={liveLowestSell} className="text-lg font-semibold text-gold" />
+              <PlatValue value={liveLowestSell} className="text-lg font-semibold text-platinum" />
             </div>
           </div>
           <div className="px-4 py-3.5">
@@ -201,10 +201,10 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-2 rounded-lg border border-line bg-void-raised px-4 py-3.5">
+        <div className="flex flex-col justify-between gap-2 border border-line-strong bg-void-raised px-4 py-3.5">
           <span className="label-1">Recent price curve</span>
           {sparkValues.filter((v) => v !== null).length >= 2 ? (
-            <Sparkline values={sparkValues} className="h-10 w-full text-gold" />
+            <Sparkline values={sparkValues} className="h-10 w-full text-cyan" />
           ) : (
             <span className="caption-1">Needs 2+ scans</span>
           )}
@@ -236,7 +236,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
               </tr>
             </thead>
             <tbody>
-              {liveTop.sell.map((order) => {
+              {liveTop.sell.map((order, idx) => {
                 const isIngame = order.user.status === "ingame";
                 const whisper = buildWfmWhisper(
                   order.user.ingameName,
@@ -249,21 +249,21 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                     <td className="px-4 py-3 font-medium text-platinum">{order.user.ingameName}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-semibold ${
+                        className={`font-display inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs font-bold tracking-wider uppercase ${
                           isIngame
-                            ? "border-teal/40 bg-teal/12 text-teal"
-                            : "border-gold/40 bg-gold/10 text-gold"
+                            ? "border-teal/50 bg-teal/12 text-teal"
+                            : "border-cyan/45 bg-cyan/10 text-cyan"
                         }`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${isIngame ? "bg-teal" : "bg-gold"}`}
+                          className={`h-1.5 w-1.5 rotate-45 ${isIngame ? "bg-teal" : "bg-cyan"}`}
                           aria-hidden
                         />
                         {isIngame ? "In game" : "Online (site)"}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <PlatValue value={order.platinum} className="font-semibold text-gold" />
+                      <PlatValue value={order.platinum} className="font-semibold text-platinum" />
                     </td>
                     <td className="font-mono-num px-4 py-3 text-right text-platinum-dim">
                       {order.rank !== null ? `R${order.rank}` : "—"}
@@ -272,7 +272,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                       {order.quantity}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <CopyWhisperButton whisper={whisper} compact />
+                      <CopyWhisperButton whisper={whisper} prominent={idx === 0} compact />
                     </td>
                   </Tr>
                 );
@@ -306,7 +306,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                     {formatDateTime(point.scannedAt)}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <PlatValue value={point.lowestSell} className="font-semibold text-gold" />
+                    <PlatValue value={point.lowestSell} className="font-semibold text-platinum" />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <PlatValue
@@ -318,7 +318,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                     <PlatValue value={point.highestBuy} className="text-platinum-dim" />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <PlatValue value={point.spread} className="text-platinum" />
+                    <PlatValue value={point.spread} className="text-cyan" />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <PlatValue value={point.median48h} className="text-platinum-dim" />

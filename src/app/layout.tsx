@@ -1,35 +1,35 @@
 import type { Metadata } from "next";
-import { Chakra_Petch, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Azeret_Mono, Exo_2, Rajdhani } from "next/font/google";
 
 import { SiteHeader } from "@/components/SiteHeader";
 
 import "./globals.css";
 
-const chakraPetch = Chakra_Petch({
-  variable: "--font-chakra-petch",
+const rajdhani = Rajdhani({
+  variable: "--font-rajdhani",
   subsets: ["latin"],
   weight: ["600", "700"],
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
+const exo2 = Exo_2({
+  variable: "--font-exo-2",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
+const azeretMono = Azeret_Mono({
+  variable: "--font-azeret-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Tenno Desk — Warframe Market Companion",
+    default: "Tenno Desk — Origin System Market Console",
     template: "%s — Tenno Desk",
   },
   description:
-    "Second-monitor Warframe.market PC companion: live in-game listings with 1-click whispers, Syndicate standing cash-ins, Baro Ducats per plat, Relics EV, and Mod Stash.",
+    "Second-monitor Warframe.market PC console: live in-game deal intercept with 1-click whispers, Syndicate 25k standing cash-ins, Baro Ducats per plat, Relics EV, and Mod Stash.",
 };
 
 export default function RootLayout({
@@ -40,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${chakraPetch.variable} ${plusJakartaSans.variable} ${ibmPlexMono.variable}`}
+      className={`${rajdhani.variable} ${exo2.variable} ${azeretMono.variable}`}
     >
       <body className="min-h-screen bg-void text-platinum">
         <div className="flex min-h-screen flex-col">
@@ -50,7 +50,7 @@ export default function RootLayout({
           <SiteHeader />
           <main
             id="main-content"
-            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
           >
             {children}
           </main>

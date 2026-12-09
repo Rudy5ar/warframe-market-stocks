@@ -23,7 +23,7 @@ export function ItemPreviewThumb({
   urlName,
   itemName,
   thumb,
-  size = 32,
+  size = 34,
 }: {
   urlName: string;
   itemName: string;
@@ -83,7 +83,7 @@ export function ItemPreviewThumb({
         }}
         title={`Inspect ${itemName} card`}
         aria-label={`Inspect ${itemName} image and details`}
-        className="orokin-slot desk-interactive group relative shrink-0 overflow-hidden rounded border border-line-strong bg-void-inset hover:border-gold focus-visible:border-gold"
+        className="wf-reticle desk-interactive group shrink-0 overflow-hidden border border-line-strong bg-void-inset hover:border-cyan focus-visible:border-cyan"
         style={{ width: dim, height: dim }}
       >
         {thumbSrc ? (
@@ -93,16 +93,16 @@ export function ItemPreviewThumb({
             alt=""
             width={size}
             height={size}
-            className="h-full w-full object-contain p-0.5"
+            className="h-full w-full object-contain p-1"
           />
         ) : (
           <span className="block h-full w-full bg-void-inset" aria-hidden />
         )}
         <span
           aria-hidden
-          className="desk-interactive pointer-events-none absolute inset-0 flex items-center justify-center bg-void/70 opacity-0 group-hover:opacity-100"
+          className="desk-interactive pointer-events-none absolute inset-0 flex items-center justify-center bg-void/75 opacity-0 group-hover:opacity-100"
         >
-          <Maximize2 size={12} strokeWidth={1.75} className="text-gold" />
+          <Maximize2 size={12} strokeWidth={1.75} className="text-cyan" />
         </span>
       </button>
 
@@ -113,9 +113,9 @@ export function ItemPreviewThumb({
           onClick={(event) => {
             if (event.target === dialogRef.current) setOpen(false);
           }}
-          className="m-auto w-[min(92vw,420px)] rounded-lg border border-line-strong bg-void-raised p-0 text-platinum shadow-2xl"
+          className="m-auto w-[min(92vw,420px)] border border-line-strong bg-void-raised p-0 text-platinum shadow-2xl"
         >
-          <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
+          <div className="flex items-start justify-between gap-3 border-b border-line-strong bg-void-inset px-5 py-4">
             <div className="min-w-0">
               <h2 className="heading-2 truncate">{preview?.name ?? itemName}</h2>
               {preview?.tags && preview.tags.length > 0 ? (
@@ -131,14 +131,14 @@ export function ItemPreviewThumb({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close preview"
-              className="desk-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-line text-platinum-dim hover:border-line-strong hover:text-platinum"
+              className="desk-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center border border-line-strong text-platinum-dim hover:border-cyan hover:text-cyan"
             >
               <X size={16} strokeWidth={1.75} aria-hidden />
             </button>
           </div>
 
           <div className="flex flex-col items-center gap-4 px-5 py-5">
-            <div className="orokin-slot flex min-h-[220px] w-full items-center justify-center rounded border border-line bg-void-inset p-4">
+            <div className="wf-reticle flex min-h-[220px] w-full items-center justify-center border border-line-strong bg-void-inset p-4">
               {displaySrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -154,11 +154,11 @@ export function ItemPreviewThumb({
 
             {loading ? (
               <div className="flex w-full flex-col gap-2">
-                <div className="desk-skeleton h-4 w-3/4 rounded bg-void-panel" />
-                <div className="desk-skeleton h-4 w-1/2 rounded bg-void-panel" />
+                <div className="desk-skeleton h-4 w-3/4 bg-void-panel" />
+                <div className="desk-skeleton h-4 w-1/2 bg-void-panel" />
               </div>
             ) : preview?.description ? (
-              <p className="body-1 w-full rounded border border-line bg-void-panel px-4 py-3">
+              <p className="body-1 w-full border border-line bg-void-panel px-4 py-3">
                 {preview.description}
               </p>
             ) : null}
@@ -166,12 +166,12 @@ export function ItemPreviewThumb({
             {preview?.ducats || preview?.maxRank ? (
               <div className="flex w-full flex-wrap gap-2 text-xs">
                 {preview.ducats ? (
-                  <span className="inline-flex items-center rounded border border-gold/40 bg-gold/12 px-2.5 py-1 font-semibold text-gold">
+                  <span className="inline-flex items-center border border-gold/50 bg-gold/12 px-2.5 py-1 font-semibold text-gold">
                     <DucatValue value={preview.ducats} />
                   </span>
                 ) : null}
                 {preview.maxRank ? (
-                  <span className="font-mono-num rounded border border-line bg-void-panel px-2.5 py-1 text-platinum-dim">
+                  <span className="font-mono-num border border-line-strong bg-void-panel px-2.5 py-1 text-platinum-dim">
                     Max rank {preview.maxRank}
                   </span>
                 ) : null}
@@ -179,11 +179,11 @@ export function ItemPreviewThumb({
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-rail px-5 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-strong bg-void-inset px-5 py-3 text-xs">
             <Link
               href={`/items/${urlName}`}
               onClick={() => setOpen(false)}
-              className="desk-interactive inline-flex min-h-9 items-center rounded border border-gold bg-void-panel px-3 font-semibold text-gold hover:bg-gold/15"
+              className="desk-interactive font-display inline-flex min-h-9 items-center bg-cyan px-3.5 font-bold tracking-wider text-void uppercase wf-chamfer-sm hover:bg-cyan-bright"
             >
               Price history &amp; sellers
             </Link>
@@ -193,7 +193,7 @@ export function ItemPreviewThumb({
                   href={preview.wikiLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="desk-interactive inline-flex min-h-9 items-center gap-1 rounded border border-line px-2.5 text-platinum-dim hover:border-line-strong hover:text-platinum"
+                  className="desk-interactive inline-flex min-h-9 items-center gap-1 border border-line-strong px-2.5 text-platinum-dim hover:border-cyan hover:text-cyan"
                 >
                   <BookOpen size={13} strokeWidth={1.75} aria-hidden />
                   Wiki
@@ -203,7 +203,7 @@ export function ItemPreviewThumb({
                 href={wfmItemUrl(urlName)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="desk-interactive inline-flex min-h-9 items-center gap-1 rounded border border-line px-2.5 text-platinum-dim hover:border-gold hover:text-gold"
+                className="desk-interactive inline-flex min-h-9 items-center gap-1 border border-line-strong px-2.5 text-platinum-dim hover:border-cyan hover:text-cyan"
               >
                 WFM
                 <ExternalLink size={13} strokeWidth={1.75} aria-hidden />

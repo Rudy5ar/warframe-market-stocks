@@ -38,7 +38,7 @@ export function DucatsTable({ rows }: { rows: DucatBoardRow[] }) {
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="font-semibold text-gold hover:underline"
+            className="font-semibold text-cyan hover:underline"
           >
             Clear filter
           </button>
@@ -72,7 +72,7 @@ export function DucatsTable({ rows }: { rows: DucatBoardRow[] }) {
                     <ItemNameLink urlName={row.urlName} name={row.itemName} thumb={row.thumb} />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <DucatValue value={row.ducats} className="text-platinum-dim" />
+                    <DucatValue value={row.ducats} className="text-gold" />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <PlatValue value={row.lowestSell} className="font-semibold text-platinum" />

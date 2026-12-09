@@ -60,12 +60,12 @@ export function ItemSearch() {
     <div ref={rootRef} className="relative w-full">
       <form onSubmit={onSubmit}>
         <label className="sr-only" htmlFor={inputId}>
-          Search items
+          Search codex items
         </label>
         <Search
           size={14}
           strokeWidth={1.75}
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-platinum-faint"
+          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-cyan/70"
           aria-hidden
         />
         <input
@@ -74,19 +74,19 @@ export function ItemSearch() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onFocus={() => hits.length > 0 && setOpen(true)}
-          placeholder="Search items…"
+          placeholder="Search codex…"
           autoComplete="off"
-          className="desk-interactive h-9 w-full rounded border border-line bg-void-inset pr-3 pl-8 text-sm text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-gold"
+          className="desk-interactive h-9 w-full border border-line-strong bg-void-inset pr-3 pl-9 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan"
         />
       </form>
       {open && hits.length > 0 ? (
-        <ul className="scroll-thin absolute right-0 z-40 mt-2 max-h-72 w-full min-w-[260px] overflow-auto rounded-lg border border-line-strong bg-void-raised p-1 shadow-2xl">
+        <ul className="scroll-thin absolute right-0 z-40 mt-2 max-h-72 w-full min-w-[260px] overflow-auto border border-line-strong bg-void-raised p-1 shadow-2xl">
           {hits.map((hit) => (
             <li key={hit.urlName}>
               <button
                 type="button"
                 onClick={() => go(hit.urlName)}
-                className="desk-interactive flex min-h-10 w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm text-platinum hover:bg-void-panel"
+                className="desk-interactive flex min-h-10 w-full items-center gap-2.5 px-2.5 py-2 text-left text-sm text-platinum hover:bg-void-panel hover:text-cyan"
               >
                 <ItemThumb thumb={hit.thumb} size={24} />
                 <span className="truncate">{hit.itemName}</span>

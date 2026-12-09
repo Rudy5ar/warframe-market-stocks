@@ -37,7 +37,7 @@ export function StashTable({ rows }: { rows: ModStashRow[] }) {
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="font-semibold text-gold hover:underline"
+            className="font-semibold text-cyan hover:underline"
           >
             Clear filter
           </button>
@@ -129,7 +129,7 @@ export function DiscoveryTable({ rows }: { rows: MarketableModRow[] }) {
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="font-semibold text-gold hover:underline"
+            className="font-semibold text-cyan hover:underline"
           >
             Clear filter
           </button>

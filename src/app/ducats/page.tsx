@@ -49,7 +49,7 @@ export default async function DucatsPage({
         actions={canSync ? <CatalogSyncButton label="prices" urlNames={syncUrls} /> : undefined}
       />
 
-      <div className="flex flex-col gap-3 rounded-lg border border-line bg-void-raised p-4">
+      <div className="flex flex-col gap-3 border border-line-strong bg-void-raised p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="label-1 w-12">View</span>
           <FilterChip href={ducatsHref("ducats_per_plat", tier)} active={sort === "ducats_per_plat"}>
@@ -63,8 +63,8 @@ export default async function DucatsPage({
           </FilterChip>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-line/70 pt-3">
-          <span className="label-1 w-12">Tier</span>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+          <span className="label-1 w-12 text-gold">Tier</span>
           <FilterChip href={ducatsHref(sort, null)} active={tier === null}>
             All tiers
           </FilterChip>

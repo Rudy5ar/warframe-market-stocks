@@ -50,11 +50,11 @@ export function SyndicateSyncButton({
         role="status"
         aria-label={`Syncing ${syndicate}: ${pct}%`}
       >
-        <RefreshCw size={13} strokeWidth={1.75} className="animate-spin text-teal" aria-hidden />
-        <div className="h-1.5 w-24 overflow-hidden rounded border border-line bg-void-inset">
-          <div className="h-full bg-teal" style={{ width: `${pct}%` }} />
+        <RefreshCw size={13} strokeWidth={1.75} className="animate-spin text-cyan" aria-hidden />
+        <div className="h-1.5 w-24 overflow-hidden border border-line-strong bg-void-inset">
+          <div className="h-full bg-cyan" style={{ width: `${pct}%` }} />
         </div>
-        <span className="font-mono-num text-xs font-semibold text-teal">{pct}%</span>
+        <span className="font-mono-num text-xs font-semibold text-cyan">{pct}%</span>
         <span className="font-mono-num caption-1">
           {progress.done}/{progress.total}
         </span>
@@ -69,7 +69,7 @@ export function SyndicateSyncButton({
         type="button"
         onClick={handleSync}
         disabled={urlNames.length === 0}
-        className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded border border-line bg-void-raised px-3 py-1.5 text-xs font-semibold text-platinum-dim hover:border-gold hover:text-gold disabled:opacity-50"
+        className="desk-interactive font-display inline-flex min-h-9 items-center gap-1.5 border border-line-strong bg-void-raised px-3 py-1.5 text-xs font-bold tracking-wider text-platinum-dim uppercase hover:border-cyan hover:text-cyan disabled:opacity-50"
       >
         <RefreshCw size={13} strokeWidth={1.75} aria-hidden />
         Sync all ({urlNames.length})

@@ -24,8 +24,8 @@ export default async function ForgotPasswordPage() {
       />
       <ForgotPasswordForm />
       <p className="caption-1">
-        <Link href="/" className="font-semibold text-gold hover:underline">
-          Return to Workbench
+        <Link href="/" className="font-semibold text-cyan hover:underline">
+          Return to Desk
         </Link>
       </p>
     </div>

@@ -8,24 +8,28 @@ export function BrandMark({ size = 28 }: { size?: number }) {
       aria-hidden
       className="shrink-0"
     >
-      <rect width="64" height="64" rx="12" fill="#161716" />
-      <rect x="2" y="2" width="60" height="60" rx="10" stroke="#464B48" strokeWidth="2.5" />
-      <path
-        d="M32 10L51 32L32 54L13 32L32 10Z"
-        fill="#111211"
-        stroke="#D2B068"
-        strokeWidth="3"
-        strokeLinejoin="round"
+      <polygon
+        points="10,2 54,2 62,10 62,54 54,62 10,62 2,54 2,10"
+        fill="#0B111C"
+        stroke="#324969"
+        strokeWidth="2.5"
       />
       <path
-        d="M32 20L42 32L32 44L22 32L32 20Z"
-        fill="#D2B068"
+        d="M32 11L48 27L32 53L16 27L32 11Z"
+        fill="#101826"
+        stroke="#52C4E8"
+        strokeWidth="2.8"
+        strokeLinejoin="miter"
+      />
+      <path
+        d="M32 19L41 28L32 43L23 28L32 19Z"
+        fill="#52C4E8"
         fillOpacity="0.2"
-        stroke="#E6C882"
-        strokeWidth="2"
-        strokeLinejoin="round"
+        stroke="#E8F0FA"
+        strokeWidth="1.8"
       />
-      <path d="M32 27L37 32L32 37L27 32L32 27Z" fill="#F1EDE4" />
+      <path d="M12 24L20 32L14 40" stroke="#DFC06C" strokeWidth="2" strokeLinecap="square" />
+      <path d="M52 24L44 32L50 40" stroke="#DFC06C" strokeWidth="2" strokeLinecap="square" />
     </svg>
   );
 }

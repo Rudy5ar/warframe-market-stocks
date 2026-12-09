@@ -26,248 +26,185 @@ function dealTone(deal: DealRow) {
         ? "Sell high"
         : "Grab cheap";
   const badgeClass = isSpike
-    ? "border-red/40 bg-red/12 text-red"
-    : "border-teal/40 bg-teal/12 text-teal";
+    ? "border-red/50 bg-red/12 text-red"
+    : "border-teal/50 bg-teal/12 text-teal";
   const sparkClass = isSpike ? "text-red" : "text-teal";
-  const priceClass = isSpike ? "text-gold" : "text-teal";
+  const priceClass = isSpike ? "text-gold" : "text-platinum";
   return { isSpike, badgeText, badgeClass, sparkClass, priceClass };
 }
 
 export default async function HomePage() {
   const [briefing, user] = await Promise.all([getHomeBriefing(), getAuthUser()]);
-  const [leadDeal, ...secondaryDeals] = briefing.spotlightDeals;
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Asymmetric Masthead + Unified Market Ticker Strip */}
-      <section className="flex flex-col justify-between gap-4 border-b border-line pb-6 lg:flex-row lg:items-end">
+    <div className="flex flex-col gap-6">
+      {/* Foundry Command Strip */}
+      <section className="flex flex-col justify-between gap-4 border-b border-line-strong pb-5 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
-          <h1 className="heading-1">Live trading desk</h1>
-          <p className="body-1 mt-2">
-            Just-posted in-game listings benchmarked against 48h medians, alongside hourly Baro
-            Ducats, Syndicate cash-ins, and Relic EV. Click any item frame to inspect its card.
+          <h1 className="heading-1">Orbiter Market Console</h1>
+          <p className="body-1 mt-1.5">
+            Live in-game listings benchmarked against 48h medians on the left, Syndicate, Baro
+            Ducat, Relic, and Mod yields on the right. Select any item frame to inspect its card.
           </p>
         </div>
 
         <Link
           href="/flips"
-          className="desk-interactive group grid grid-cols-3 divide-x divide-line overflow-hidden rounded-lg border border-line bg-void-raised hover:border-gold/60 lg:shrink-0"
+          className="desk-interactive group inline-flex shrink-0 flex-wrap items-center gap-4 border border-line-strong bg-void-raised px-4 py-2.5 hover:border-cyan"
         >
-          <div className="px-4 py-3">
-            <div className="label-1 flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
-              Live
-            </div>
-            <div className="font-mono-num mt-1 text-base font-semibold text-teal">
-              {briefing.liveCount}
-            </div>
-          </div>
-          <div className="px-4 py-3">
-            <div className="label-1">Cheap</div>
-            <div className="font-mono-num mt-1 text-base font-semibold text-gold">
-              {briefing.cheapCount}
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-3 px-4 py-3">
-            <div>
-              <div className="label-1">Spiking</div>
-              <div className="font-mono-num mt-1 text-base font-semibold text-red">
-                {briefing.spikeCount}
-              </div>
-            </div>
-            <ArrowRight
-              size={15}
-              strokeWidth={1.75}
-              className="text-platinum-faint group-hover:text-gold"
-              aria-hidden
-            />
-          </div>
+          <span className="inline-flex items-center gap-2 text-xs">
+            <span className="h-1.5 w-1.5 rotate-45 bg-teal" aria-hidden />
+            <span className="label-1">Live</span>
+            <span className="font-mono-num font-semibold text-teal">{briefing.liveCount}</span>
+          </span>
+          <span className="h-4 w-px bg-line-strong" aria-hidden />
+          <span className="inline-flex items-center gap-2 text-xs">
+            <span className="label-1">Cheap</span>
+            <span className="font-mono-num font-semibold text-cyan">{briefing.cheapCount}</span>
+          </span>
+          <span className="h-4 w-px bg-line-strong" aria-hidden />
+          <span className="inline-flex items-center gap-2 text-xs">
+            <span className="label-1">Spiking</span>
+            <span className="font-mono-num font-semibold text-red">{briefing.spikeCount}</span>
+          </span>
+          <ArrowRight
+            size={14}
+            strokeWidth={1.75}
+            className="text-platinum-faint group-hover:text-cyan"
+            aria-hidden
+          />
         </Link>
       </section>
 
-      {/* Asymmetric Spotlight: Lead Deal + Stacked Runners-Up */}
-      {!leadDeal ? (
-        <EmptyState>
-          No liquid deals detected right this moment. Open{" "}
-          <Link href="/flips" className="font-semibold text-gold hover:underline">
-            Deals
-          </Link>{" "}
-          to inspect all cached bargains and ask spreads.
-        </EmptyState>
-      ) : (
-        <section
-          aria-label="Spotlight deals"
-          className={
-            secondaryDeals.length > 0
-              ? "grid gap-4 lg:grid-cols-[1.2fr_1fr]"
-              : "grid max-w-2xl"
-          }
-        >
-          {(() => {
-            const { isSpike, badgeText, badgeClass, sparkClass, priceClass } = dealTone(leadDeal);
-            return (
-              <article className="flex flex-col justify-between gap-6 rounded-lg border border-line-strong bg-void-raised p-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex min-w-0 items-start gap-4">
-                    <ItemPreviewThumb
-                      urlName={leadDeal.urlName}
-                      itemName={leadDeal.itemName}
-                      thumb={leadDeal.thumb}
-                      size={56}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="label-1 text-gold">Top conviction</span>
-                        {leadDeal.isLive ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-teal">
-                            <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
-                            {formatRelativeTime(leadDeal.scannedAt)}
-                          </span>
-                        ) : null}
-                      </div>
-                      <Link
-                        href={`/items/${leadDeal.urlName}`}
-                        className="desk-interactive heading-2 mt-1 block truncate hover:text-gold"
-                      >
-                        {leadDeal.itemName}
-                      </Link>
-                      <p className="font-mono-num caption-1 mt-1">
-                        {leadDeal.median48h !== null
-                          ? `48h avg ${formatPlatinum(Math.round(leadDeal.median48h))} · `
-                          : ""}
-                        {leadDeal.volume48h} vol
-                        {leadDeal.isLive && leadDeal.sellerName
-                          ? ` · ${leadDeal.sellerName}`
-                          : ""}
-                      </p>
-                    </div>
-                  </div>
+      {/* Split-Screen Second-Monitor Layout: Live Intercept Rail (Left) + Farming Arsenal (Right) */}
+      <div className="grid items-start gap-6 xl:grid-cols-[400px_1fr]">
+        {/* Left Column: Live Deal Intercept Transmissions */}
+        <section aria-label="Live deal intercept" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between border-b border-line pb-2.5">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rotate-45 bg-cyan" aria-hidden />
+              <h2 className="heading-2">Live Intercept</h2>
+            </div>
+            <Link
+              href="/flips"
+              className="desk-interactive font-display inline-flex items-center gap-1 text-xs font-bold tracking-wider text-cyan uppercase hover:text-cyan-bright"
+            >
+              All deals
+              <ArrowRight size={13} strokeWidth={1.75} aria-hidden />
+            </Link>
+          </div>
 
-                  <span
-                    className={`font-mono-num shrink-0 rounded border px-2.5 py-1 text-xs font-semibold ${badgeClass}`}
-                  >
-                    {badgeText}
-                  </span>
-                </div>
-
-                {leadDeal.sparkline && leadDeal.sparkline.length >= 2 ? (
-                  <div className="rounded border border-line bg-void-inset px-4 py-3">
-                    <Sparkline values={leadDeal.sparkline} className={`h-12 w-full ${sparkClass}`} />
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between rounded border border-line bg-void-inset px-4 py-3 text-xs text-platinum-dim">
-                    <span>
-                      {isSpike ? "Trading above 48h median" : "Listed below 48h median"}
-                    </span>
-                    <span className={`font-mono-num font-semibold ${sparkClass}`}>
-                      {leadDeal.diffPlat !== null
-                        ? `${leadDeal.diffPlat > 0 ? "+" : ""}${leadDeal.diffPlat}p delta`
-                        : "—"}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                  <PlatValue
-                    value={leadDeal.lowestSell}
-                    className={`text-3xl font-bold ${priceClass}`}
-                  />
-                  <div className="flex items-center gap-2">
-                    {leadDeal.whisper ? (
-                      <CopyWhisperButton whisper={leadDeal.whisper} prominent />
-                    ) : null}
-                    <WfmLink urlName={leadDeal.urlName} itemName={leadDeal.itemName} label="WFM" />
-                  </div>
-                </div>
-              </article>
-            );
-          })()}
-
-          {secondaryDeals.length > 0 ? (
-            <div className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-void-raised">
-              {secondaryDeals.map((deal) => {
+          {briefing.spotlightDeals.length === 0 ? (
+            <EmptyState>
+              No liquid deals detected right this moment. Open{" "}
+              <Link href="/flips" className="font-semibold text-cyan hover:underline">
+                Deals
+              </Link>{" "}
+              to scan cached bargains and ask spreads.
+            </EmptyState>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-1">
+              {briefing.spotlightDeals.map((deal, index) => {
                 const { isSpike, badgeText, badgeClass, sparkClass, priceClass } = dealTone(deal);
+                const isLead = index === 0;
                 return (
-                  <article
+                  <div
                     key={deal.urlName}
-                    className="flex flex-1 flex-col justify-between gap-4 p-5"
+                    className={`p-px wf-chamfer ${isLead ? "bg-cyan/60" : "bg-line-strong"}`}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-start gap-3">
-                        <ItemPreviewThumb
-                          urlName={deal.urlName}
-                          itemName={deal.itemName}
-                          thumb={deal.thumb}
-                          size={44}
-                        />
-                        <div className="min-w-0">
-                          <Link
-                            href={`/items/${deal.urlName}`}
-                            className="desk-interactive title-1 block truncate hover:text-gold"
-                          >
-                            {deal.itemName}
-                          </Link>
-                          <p className="font-mono-num caption-1 mt-0.5 truncate">
-                            {deal.median48h !== null
-                              ? `avg ${formatPlatinum(Math.round(deal.median48h))} · `
-                              : ""}
-                            {deal.volume48h} vol
-                            {deal.isLive ? ` · ${formatRelativeTime(deal.scannedAt)}` : ""}
-                          </p>
+                    <article className="flex h-full flex-col justify-between gap-4 bg-void-raised p-4 wf-chamfer">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <ItemPreviewThumb
+                            urlName={deal.urlName}
+                            itemName={deal.itemName}
+                            thumb={deal.thumb}
+                            size={44}
+                          />
+                          <div className="min-w-0">
+                            <Link
+                              href={`/items/${deal.urlName}`}
+                              className="desk-interactive title-1 block truncate hover:text-cyan"
+                            >
+                              {deal.itemName}
+                            </Link>
+                            <p className="font-mono-num caption-1 mt-0.5 truncate">
+                              {deal.median48h !== null
+                                ? `avg ${formatPlatinum(Math.round(deal.median48h))} · `
+                                : ""}
+                              {deal.volume48h} vol
+                              {deal.isLive ? ` · ${formatRelativeTime(deal.scannedAt)}` : ""}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <span
-                        className={`font-mono-num shrink-0 rounded border px-2 py-0.5 text-xs font-semibold ${badgeClass}`}
-                      >
-                        {badgeText}
-                      </span>
-                    </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-4">
+                        <span
+                          className={`font-display shrink-0 border px-2 py-0.5 text-xs font-bold tracking-wider uppercase ${badgeClass}`}
+                        >
+                          {badgeText}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 border border-line bg-void-inset px-3 py-2.5">
                         <PlatValue
                           value={deal.lowestSell}
-                          className={`text-xl font-bold ${priceClass}`}
+                          className={`text-2xl font-bold ${priceClass}`}
                         />
                         {deal.sparkline && deal.sparkline.length >= 2 ? (
                           <Sparkline
                             values={deal.sparkline}
-                            className={`h-7 w-24 ${sparkClass}`}
+                            className={`h-8 w-24 ${sparkClass}`}
                           />
                         ) : (
-                          <span className="caption-1 truncate">
-                            {deal.isLive && deal.sellerName
-                              ? deal.sellerName
-                              : isSpike
-                                ? "Above 48h avg"
-                                : "Below 48h avg"}
-                          </span>
+                          <div className="text-right">
+                            <div className={`font-mono-num text-xs font-semibold ${sparkClass}`}>
+                              {deal.diffPlat !== null
+                                ? `${deal.diffPlat > 0 ? "+" : ""}${deal.diffPlat}p`
+                                : "—"}
+                            </div>
+                            <div className="caption-1 truncate max-w-[140px]">
+                              {deal.isLive && deal.sellerName
+                                ? deal.sellerName
+                                : isSpike
+                                  ? "Above 48h avg"
+                                  : "Below 48h avg"}
+                            </div>
+                          </div>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5">
-                        {deal.whisper ? <CopyWhisperButton whisper={deal.whisper} compact /> : null}
+                      <div className="flex items-center gap-2">
+                        {deal.whisper ? (
+                          <div className="flex-1">
+                            <CopyWhisperButton
+                              whisper={deal.whisper}
+                              prominent={isLead}
+                              compact={!isLead}
+                              fullWidth
+                            />
+                          </div>
+                        ) : null}
                         <WfmLink urlName={deal.urlName} itemName={deal.itemName} label="WFM" />
                       </div>
-                    </div>
-                  </article>
+                    </article>
+                  </div>
                 );
               })}
             </div>
-          ) : null}
+          )}
         </section>
-      )}
 
-      {/* Full-Width Tabbed Farming Workbench */}
-      <HomeWorkbench
-        syndicates={briefing.syndicates}
-        ducatJunk={briefing.ducatJunk}
-        ducatSell={briefing.ducatSell}
-        relics={briefing.relics}
-        stashListMods={briefing.stashListMods}
-        fodderMods={briefing.fodderMods}
-        signedIn={Boolean(user)}
-      />
+        {/* Right Column: Farming Arsenal Console */}
+        <HomeWorkbench
+          syndicates={briefing.syndicates}
+          ducatJunk={briefing.ducatJunk}
+          ducatSell={briefing.ducatSell}
+          relics={briefing.relics}
+          stashListMods={briefing.stashListMods}
+          fodderMods={briefing.fodderMods}
+          signedIn={Boolean(user)}
+        />
+      </div>
     </div>
   );
 }

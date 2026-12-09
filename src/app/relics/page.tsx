@@ -54,12 +54,12 @@ export default async function RelicsPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Relic value"
+        title="Void Relics"
         description="Expected platinum from Intact and Radiant openings using current lowest sells. Run the highest-EV relics."
         actions={canSync ? <CatalogSyncButton label="parts" urlNames={syncUrls} /> : undefined}
       />
 
-      <div className="flex flex-col gap-3 rounded-lg border border-line bg-void-raised p-4">
+      <div className="flex flex-col gap-3 border border-line-strong bg-void-raised p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="label-1 w-12">Era</span>
           <FilterChip href={filterHref({ era: "all", vaulted, sort })} active={era === "all"}>
@@ -72,7 +72,7 @@ export default async function RelicsPage({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="label-1 w-12">Vault</span>
             {(

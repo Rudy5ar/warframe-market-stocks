@@ -35,7 +35,7 @@ export function WatchlistTable({ rows }: { rows: WatchlistRow[] }) {
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="font-semibold text-gold hover:underline"
+            className="font-semibold text-cyan hover:underline"
           >
             Clear filter
           </button>

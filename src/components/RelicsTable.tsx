@@ -30,7 +30,7 @@ export function RelicsTable({ rows }: { rows: RelicBoardRow[] }) {
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="font-semibold text-gold hover:underline"
+            className="font-semibold text-cyan hover:underline"
           >
             Clear filter
           </button>
@@ -56,17 +56,17 @@ export function RelicsTable({ rows }: { rows: RelicBoardRow[] }) {
                   <PlatValue value={row.intactEv} className="text-platinum-dim" />
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <PlatValue value={row.radiantEv} className="font-semibold text-teal" />
+                  <PlatValue value={row.radiantEv} className="font-semibold text-gold" />
                 </td>
                 <td className="font-mono-num caption-1 px-4 py-3 text-right">
                   {row.pricedDrops}/{row.totalDrops}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <span
-                    className={`inline-block rounded border px-2 py-0.5 text-xs font-semibold ${
+                    className={`font-display inline-block border px-2 py-0.5 text-xs font-bold tracking-wider uppercase ${
                       row.vaulted
                         ? "border-line bg-void-inset text-platinum-faint"
-                        : "border-gold/40 bg-gold/10 text-gold"
+                        : "border-cyan/50 bg-cyan/12 text-cyan"
                     }`}
                   >
                     {row.vaulted ? "Vaulted" : "Available"}

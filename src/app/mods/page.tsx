@@ -39,7 +39,7 @@ export default async function ModsPage() {
         </div>
         {user ? (
           <>
-            <div className="flex flex-col gap-4 rounded-lg border border-line bg-void-raised p-4">
+            <div className="flex flex-col gap-4 border border-line-strong bg-void-raised p-4">
               <AddModStashForm />
               <div className="border-t border-line pt-4">
                 <BulkAddModStashForm />
