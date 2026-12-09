@@ -83,7 +83,7 @@ export function ItemPreviewThumb({
         }}
         title={`Inspect ${itemName} card`}
         aria-label={`Inspect ${itemName} image and details`}
-        className="desk-interactive group shrink-0 overflow-hidden rounded bg-void-inset hover:bg-void-panel"
+        className="desk-interactive group relative shrink-0 overflow-hidden rounded bg-void-inset hover:bg-void-panel"
         style={{ width: dim, height: dim }}
       >
         {thumbSrc ? (
