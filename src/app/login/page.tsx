@@ -37,7 +37,7 @@ export default async function LoginPage({
         description="Your watchlist and mod stash stay on this account. Market boards are shared."
       />
       {callbackError ? (
-        <p className="border border-red/50 bg-red/12 px-4 py-3 text-sm text-red">
+        <p className="rounded border border-red/45 bg-red/12 px-4 py-3 text-sm text-red">
           {callbackError}
         </p>
       ) : null}

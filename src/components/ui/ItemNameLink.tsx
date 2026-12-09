@@ -22,9 +22,7 @@ export function ItemNameLink({
       >
         <span className="truncate font-medium">{name}</span>
         {orphan ? (
-          <span className="font-display text-xs font-bold tracking-wider text-amber uppercase">
-            pending sync
-          </span>
+          <span className="text-xs font-medium text-amber">Pending sync</span>
         ) : null}
       </Link>
     </div>

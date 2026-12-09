@@ -31,14 +31,14 @@ export function CopyWhisperButton({
       type="button"
       onClick={handleCopy}
       title={whisper}
-      className={`desk-interactive font-display inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase wf-chamfer-sm ${
+      className={`desk-interactive inline-flex items-center justify-center gap-1.5 rounded border text-xs font-semibold ${
         fullWidth ? "w-full" : ""
       } ${compact ? "min-h-8 px-2.5 py-1" : "min-h-9 px-3.5 py-1.5"} ${
         copied
-          ? "bg-teal text-void"
+          ? "border-teal/50 bg-teal/15 text-teal"
           : prominent
-            ? "bg-cyan text-void hover:bg-cyan-bright"
-            : "border border-line-strong bg-void-panel text-platinum hover:border-cyan hover:text-cyan"
+            ? "border-cyan bg-cyan text-void hover:bg-cyan-bright"
+            : "border-line-strong bg-void-panel text-platinum hover:border-cyan hover:text-cyan"
       }`}
     >
       {copied ? (

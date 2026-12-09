@@ -1,35 +1,35 @@
 import type { Metadata } from "next";
-import { Azeret_Mono, Exo_2, Rajdhani } from "next/font/google";
+import { DM_Sans, IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 
 import { SiteHeader } from "@/components/SiteHeader";
 
 import "./globals.css";
 
-const rajdhani = Rajdhani({
-  variable: "--font-rajdhani",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
   weight: ["600", "700"],
 });
 
-const exo2 = Exo_2({
-  variable: "--font-exo-2",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const azeretMono = Azeret_Mono({
-  variable: "--font-azeret-mono",
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Tenno Desk — Origin System Market Console",
+    default: "Tenno Desk — Warframe Market Companion",
     template: "%s — Tenno Desk",
   },
   description:
-    "Second-monitor Warframe.market PC console: live in-game deal intercept with 1-click whispers, Syndicate 25k standing cash-ins, Baro Ducats per plat, Relics EV, and Mod Stash.",
+    "Second-monitor Warframe.market PC companion: live in-game listings with 1-click whispers, Syndicate 25k standing cash-ins, Baro Ducats per plat, Relics EV, and Mod Stash.",
 };
 
 export default function RootLayout({
@@ -40,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${rajdhani.variable} ${exo2.variable} ${azeretMono.variable}`}
+      className={`${spaceGrotesk.variable} ${dmSans.variable} ${ibmPlexMono.variable}`}
     >
       <body className="min-h-screen bg-void text-platinum">
         <div className="flex min-h-screen flex-col">

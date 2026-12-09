@@ -77,7 +77,7 @@ export function AlertsTable({ rows }: { rows: AlertRow[] }) {
               <Tr key={row.id}>
                 <td className="px-4 py-3">
                   <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase ${TYPE_STYLE[row.type]}`}
+                    className={`inline-flex items-center gap-1.5 text-xs font-medium ${TYPE_STYLE[row.type]}`}
                   >
                     <AlertIcon type={row.type} />
                     {TYPE_LABEL[row.type]}

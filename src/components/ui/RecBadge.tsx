@@ -16,7 +16,7 @@ const LABELS: Record<string, string> = {
 export function RecBadge({ recommendation }: { recommendation: string | null | undefined }) {
   if (!recommendation || recommendation === "unknown") {
     return (
-      <span className="inline-block border border-line px-2 py-0.5 text-xs text-platinum-faint">
+      <span className="inline-block rounded border border-line px-2 py-0.5 text-xs text-platinum-faint">
         —
       </span>
     );
@@ -34,7 +34,7 @@ export function RecBadge({ recommendation }: { recommendation: string | null | u
 
   return (
     <span
-      className={`font-display inline-block border px-2 py-0.5 text-xs font-bold tracking-wider uppercase ${tone}`}
+      className={`inline-block rounded border px-2 py-0.5 text-xs font-medium ${tone}`}
     >
       {label}
     </span>

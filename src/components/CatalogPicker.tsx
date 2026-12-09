@@ -65,12 +65,12 @@ export function CatalogPicker({
         autoComplete="off"
         aria-autocomplete="list"
         aria-controls={listId}
-        className="desk-interactive h-10 w-full border border-line-strong bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan"
+        className="desk-interactive h-10 w-full rounded border border-line-strong bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan"
       />
       {open && hits.length > 0 ? (
         <ul
           id={listId}
-          className="scroll-thin absolute z-20 mt-1 max-h-64 w-full overflow-auto border border-line-strong bg-void-raised p-1 shadow-2xl"
+          className="scroll-thin absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border border-line-strong bg-void-raised p-1 shadow-2xl"
         >
           {hits.map((hit) => (
             <li key={hit.urlName}>
@@ -81,7 +81,7 @@ export function CatalogPicker({
                   setQuery(hit.itemName);
                   setOpen(false);
                 }}
-                className="desk-interactive flex min-h-10 w-full items-center gap-2.5 px-2.5 py-2 text-left text-sm text-platinum hover:bg-void-panel hover:text-cyan"
+                className="desk-interactive flex min-h-10 w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm text-platinum hover:bg-void-panel hover:text-cyan"
               >
                 <ItemThumb thumb={hit.thumb} size={24} />
                 <span className="truncate">{hit.itemName}</span>

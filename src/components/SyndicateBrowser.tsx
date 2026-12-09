@@ -36,10 +36,10 @@ function FreshnessCell({ scannedAt, isLive }: { scannedAt: string | null; isLive
   if (isLive) {
     return (
       <span
-        className="font-display inline-flex items-center gap-1.5 border border-teal/50 bg-teal/12 px-2 py-0.5 text-xs font-bold tracking-wider text-teal uppercase"
+        className="inline-flex items-center gap-1.5 rounded border border-teal/45 bg-teal/12 px-2 py-0.5 text-xs font-medium text-teal"
         title={formatDateTime(scannedAt)}
       >
-        <span className="h-1.5 w-1.5 rotate-45 bg-teal" aria-hidden />
+        <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
         Live
       </span>
     );
@@ -250,44 +250,44 @@ export function SyndicateBrowser({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 6-Syndicate Chamfered Comparison Matrix */}
+      {/* 6-Syndicate Comparison Grid */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {mergedSections.map((section) => {
           const slug = syndicateSlug(section.syndicate);
           const topMod = section.mods[0];
           const isHidden = hidden.has(slug);
           return (
-            <div
+            <button
               key={slug}
-              className={`p-px wf-chamfer ${isHidden ? "bg-line opacity-55" : "bg-line-strong hover:bg-cyan/70"}`}
+              type="button"
+              onClick={() => focusOnly(slug)}
+              className={`desk-interactive flex w-full items-center justify-between gap-3 rounded-md border bg-void-raised p-4 text-left hover:bg-void-panel ${
+                isHidden
+                  ? "border-line opacity-55 hover:border-line-strong"
+                  : "border-line hover:border-cyan/60"
+              }`}
             >
-              <button
-                type="button"
-                onClick={() => focusOnly(slug)}
-                className="desk-interactive flex w-full items-center justify-between gap-3 bg-void-raised p-4 text-left wf-chamfer hover:bg-void-panel"
-              >
-                <div className="min-w-0">
-                  <div className="label-1 text-cyan">{section.syndicate}</div>
-                  <div className="title-1 mt-1 truncate">
-                    {topMod?.itemName ?? "No priced mods yet"}
-                  </div>
-                  <div className="caption-1 mt-0.5 truncate">
-                    {topMod?.compat ? `${topMod.compat} · ` : ""}
-                    {section.mods.length} augments
-                  </div>
+              <div className="min-w-0">
+                <div className="label-1 text-cyan">{section.syndicate}</div>
+                <div className="title-1 mt-1 truncate">
+                  {topMod?.itemName ?? "No priced mods yet"}
                 </div>
-                <PlatValue
-                  value={topMod?.lowestSell ?? null}
-                  className="shrink-0 border border-cyan/45 bg-cyan/10 px-2.5 py-1 text-base font-bold text-platinum"
-                />
-              </button>
-            </div>
+                <div className="caption-1 mt-0.5 truncate">
+                  {topMod?.compat ? `${topMod.compat} · ` : ""}
+                  {section.mods.length} augments
+                </div>
+              </div>
+              <PlatValue
+                value={topMod?.lowestSell ?? null}
+                className="shrink-0 rounded border border-cyan/35 bg-cyan/10 px-2.5 py-1 text-base font-bold text-platinum"
+              />
+            </button>
           );
         })}
       </div>
 
       {/* Multi-select visibility bar */}
-      <div className="flex flex-wrap items-center gap-2 border border-line-strong bg-void-raised p-4">
+      <div className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-void-raised p-4">
         <span className="label-1">Syndicates</span>
         {SYNDICATES.map((name) => {
           const slug = syndicateSlug(name);
@@ -299,10 +299,10 @@ export function SyndicateBrowser({
               onClick={() => toggle(slug)}
               aria-pressed={!isHidden}
               title={isHidden ? `Show ${name}` : `Hide ${name}`}
-              className={`desk-interactive font-display inline-flex min-h-9 items-center gap-1.5 px-3 py-1 text-xs font-bold tracking-wider uppercase wf-chamfer-sm ${
+              className={`desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded border px-3 py-1 text-xs font-medium ${
                 isHidden
-                  ? "border border-line bg-void-inset text-platinum-faint line-through hover:text-platinum-dim"
-                  : "bg-cyan text-void hover:bg-cyan-bright"
+                  ? "border-line bg-void-inset text-platinum-faint line-through hover:text-platinum-dim"
+                  : "border-cyan/60 bg-void-panel text-cyan hover:border-cyan"
               }`}
             >
               {isHidden ? <EyeOff size={13} strokeWidth={1.75} aria-hidden /> : null}
@@ -313,7 +313,7 @@ export function SyndicateBrowser({
         <button
           type="button"
           onClick={() => apply(allHidden ? new Set() : new Set(SYNDICATES.map(syndicateSlug)))}
-          className="desk-interactive font-display inline-flex min-h-9 items-center border border-line-strong bg-void-inset px-3 py-1 text-xs font-bold tracking-wider text-platinum-dim uppercase hover:border-cyan hover:text-cyan"
+          className="desk-interactive inline-flex min-h-9 items-center rounded border border-line-strong bg-void-inset px-3 py-1 text-xs font-medium text-platinum-dim hover:border-cyan/70 hover:text-cyan"
         >
           {allHidden ? "Show all" : "Hide all"}
         </button>
@@ -357,7 +357,7 @@ export function SyndicateBrowser({
                     type="button"
                     onClick={() => handleVerifyTop(section.syndicate)}
                     disabled={verifyingSlug !== null}
-                    className="desk-interactive font-display inline-flex min-h-9 items-center gap-1.5 border border-teal/50 bg-teal/12 px-3 py-1.5 text-xs font-bold tracking-wider text-teal uppercase wf-chamfer-sm hover:bg-teal/20 disabled:opacity-50"
+                    className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded border border-teal/45 bg-teal/12 px-3 py-1.5 text-xs font-medium text-teal hover:bg-teal/20 disabled:opacity-50"
                   >
                     {isVerifying ? (
                       <>
@@ -380,7 +380,7 @@ export function SyndicateBrowser({
                 </div>
               </div>
               {section.unscanned ? (
-                <p className="caption-1 border border-line bg-void-raised px-4 py-3">
+                <p className="caption-1 rounded-md border border-line bg-void-raised px-4 py-3">
                   Not scanned yet — select Verify top 12 live or wait for the next 10-minute refresh.
                 </p>
               ) : null}

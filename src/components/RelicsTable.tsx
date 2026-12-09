@@ -63,10 +63,10 @@ export function RelicsTable({ rows }: { rows: RelicBoardRow[] }) {
                 </td>
                 <td className="px-4 py-3 text-right">
                   <span
-                    className={`font-display inline-block border px-2 py-0.5 text-xs font-bold tracking-wider uppercase ${
+                    className={`inline-block rounded border px-2 py-0.5 text-xs font-medium ${
                       row.vaulted
                         ? "border-line bg-void-inset text-platinum-faint"
-                        : "border-cyan/50 bg-cyan/12 text-cyan"
+                        : "border-cyan/45 bg-cyan/12 text-cyan"
                     }`}
                   >
                     {row.vaulted ? "Vaulted" : "Available"}

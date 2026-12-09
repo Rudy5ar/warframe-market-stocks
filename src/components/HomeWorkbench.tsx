@@ -19,7 +19,7 @@ import type {
 type BenchTab = "syndicates" | "ducats" | "relics" | "mods";
 
 const TABS: Array<{ id: BenchTab; label: string; href: string; cta: string }> = [
-  { id: "syndicates", label: "Syndicates 25k", href: "/syndicates", cta: "Full Syndicate board" },
+  { id: "syndicates", label: "Syndicates (25k)", href: "/syndicates", cta: "Full Syndicate board" },
   { id: "ducats", label: "Baro Ducats", href: "/ducats", cta: "Full Ducats board" },
   { id: "relics", label: "Unvaulted Relics", href: "/relics", cta: "All Relics" },
   { id: "mods", label: "Don't Dissolve", href: "/mods", cta: "Manage Mod Stash" },
@@ -101,12 +101,12 @@ export function HomeWorkbench({
   })();
 
   return (
-    <section className="overflow-hidden border border-line-strong bg-void-raised">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-strong bg-void-inset px-4 py-3 sm:px-5">
+    <section className="overflow-hidden rounded-md border border-line bg-void-raised">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-rail px-4 py-2.5 sm:px-5">
         <div
           className="flex flex-wrap items-center gap-1.5"
           role="tablist"
-          aria-label="Farming arsenal"
+          aria-label="Farming workbench"
         >
           {TABS.map((t) => {
             const active = t.id === tab;
@@ -117,10 +117,10 @@ export function HomeWorkbench({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(t.id)}
-                className={`desk-interactive font-display min-h-9 px-3 py-1.5 text-xs font-bold tracking-wider uppercase wf-chamfer-sm ${
+                className={`desk-interactive min-h-9 rounded border px-3 py-1.5 text-xs font-semibold sm:text-sm ${
                   active
-                    ? "bg-cyan text-void"
-                    : "border border-line text-platinum-dim hover:border-cyan/60 hover:text-platinum"
+                    ? "border-cyan/50 bg-void-panel text-cyan"
+                    : "border-transparent text-platinum-dim hover:bg-void-raised hover:text-platinum"
                 }`}
               >
                 {t.label}
@@ -131,7 +131,7 @@ export function HomeWorkbench({
 
         <Link
           href={activeMeta.href}
-          className="desk-interactive font-display inline-flex min-h-9 items-center gap-1.5 text-xs font-bold tracking-wider text-cyan uppercase hover:text-cyan-bright"
+          className="desk-interactive inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-cyan hover:text-cyan-bright"
         >
           {activeMeta.cta}
           <ArrowRight size={13} strokeWidth={1.75} aria-hidden />
@@ -140,14 +140,14 @@ export function HomeWorkbench({
 
       {tab === "syndicates" ? (
         <div className="flex flex-col">
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-line bg-rail px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center gap-1.5 border-b border-line bg-void-inset/60 px-4 py-3 sm:px-5">
             <button
               type="button"
               onClick={() => setSelectedSyn("all")}
-              className={`desk-interactive font-display min-h-8 px-2.5 py-1 text-xs font-bold tracking-wider uppercase wf-chamfer-sm ${
+              className={`desk-interactive min-h-8 rounded border px-2.5 py-1 text-xs font-medium ${
                 selectedSyn === "all"
-                  ? "bg-cyan/18 text-cyan border border-cyan/60"
-                  : "border border-line bg-void-inset text-platinum-dim hover:border-line-strong hover:text-platinum"
+                  ? "border-cyan/50 bg-void-panel text-cyan"
+                  : "border-line bg-void-raised text-platinum-dim hover:border-line-strong hover:text-platinum"
               }`}
             >
               All 6
@@ -159,10 +159,10 @@ export function HomeWorkbench({
                   key={section.syndicate}
                   type="button"
                   onClick={() => setSelectedSyn(section.syndicate)}
-                  className={`desk-interactive font-display min-h-8 px-2.5 py-1 text-xs font-bold tracking-wider uppercase wf-chamfer-sm ${
+                  className={`desk-interactive min-h-8 rounded border px-2.5 py-1 text-xs font-medium ${
                     active
-                      ? "bg-cyan/18 text-cyan border border-cyan/60"
-                      : "border border-line bg-void-inset text-platinum-dim hover:border-line-strong hover:text-platinum"
+                      ? "border-cyan/50 bg-void-panel text-cyan"
+                      : "border-line bg-void-raised text-platinum-dim hover:border-line-strong hover:text-platinum"
                   }`}
                 >
                   {section.syndicate}
@@ -174,7 +174,7 @@ export function HomeWorkbench({
           <div className="grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
             <div className="flex min-w-0 flex-col divide-y divide-line/60 px-4 sm:px-5">
               {selectedSyn === "all" ? (
-                <div className="label-1 py-3 text-cyan">Top 25k Standing Cash-Ins</div>
+                <div className="label-1 py-3">Best 25k standing cash-ins</div>
               ) : null}
               {syndicateMods.slice(0, 5).map((mod) => (
                 <div
@@ -191,7 +191,7 @@ export function HomeWorkbench({
                   <div className="flex shrink-0 items-center gap-2">
                     <PlatValue
                       value={mod.lowestSell}
-                      className="border border-cyan/40 bg-cyan/10 px-2 py-1 text-xs font-semibold text-platinum"
+                      className="rounded border border-cyan/35 bg-cyan/10 px-2 py-1 text-xs font-semibold text-platinum"
                     />
                     <WfmLink urlName={mod.urlName} itemName={mod.itemName} />
                   </div>
@@ -202,11 +202,8 @@ export function HomeWorkbench({
             {selectedSyn === "all" ? (
               <div className="flex min-w-0 flex-col divide-y divide-line/60 px-4 sm:px-5">
                 <div className="flex items-center justify-between py-3">
-                  <span className="label-1 text-gold">Baro Ducats Split</span>
-                  <Link
-                    href="/ducats"
-                    className="font-display text-xs font-bold tracking-wider text-cyan uppercase hover:underline"
-                  >
+                  <span className="label-1 text-gold">Baro Ducats split</span>
+                  <Link href="/ducats" className="text-xs font-semibold text-cyan hover:underline">
                     All tiers →
                   </Link>
                 </div>
@@ -251,7 +248,7 @@ export function HomeWorkbench({
                     <div className="flex shrink-0 items-center gap-2">
                       <PlatValue
                         value={mod.lowestSell}
-                        className="border border-cyan/40 bg-cyan/10 px-2 py-1 text-xs font-semibold text-platinum"
+                        className="rounded border border-cyan/35 bg-cyan/10 px-2 py-1 text-xs font-semibold text-platinum"
                       />
                       <WfmLink urlName={mod.urlName} itemName={mod.itemName} />
                     </div>
@@ -266,7 +263,7 @@ export function HomeWorkbench({
       {tab === "ducats" ? (
         <div className="grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
           <div className="flex flex-col divide-y divide-line/60 px-4 sm:px-5">
-            <div className="label-1 py-3 text-teal">Best Baro Fodder (≥ 12 d/p)</div>
+            <div className="label-1 py-3 text-teal">Best Baro fodder (≥ 12 d/p)</div>
             {ducatJunk.slice(0, 6).map((row) => (
               <div key={row.urlName} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0 flex-1">
@@ -288,7 +285,7 @@ export function HomeWorkbench({
           </div>
 
           <div className="flex flex-col divide-y divide-line/60 px-4 sm:px-5">
-            <div className="label-1 py-3 text-gold">Keep to Sell for Plat (&lt; 8 d/p)</div>
+            <div className="label-1 py-3 text-gold">Keep to sell for plat (&lt; 8 d/p)</div>
             {ducatSell.slice(0, 6).map((row) => (
               <div key={row.urlName} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0 flex-1">
@@ -329,11 +326,9 @@ export function HomeWorkbench({
                       {relic.pricedDrops}/{relic.totalDrops} drops priced
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 border border-gold/45 bg-gold/10 px-2.5 py-1 text-sm font-semibold text-gold">
+                  <span className="inline-flex items-center gap-1 rounded border border-gold/40 bg-gold/10 px-2.5 py-1 text-sm font-semibold text-gold">
                     <PlatValue value={relic.radiantEv} />
-                    <span className="font-display text-xs font-bold tracking-wider text-gold/80 uppercase">
-                      EV
-                    </span>
+                    <span className="text-xs font-medium text-gold/80">EV</span>
                   </span>
                 </Link>
               ))}
@@ -345,7 +340,7 @@ export function HomeWorkbench({
       {tab === "mods" ? (
         <div className="grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
           <div className="flex flex-col divide-y divide-line/60 px-4 sm:px-5">
-            <div className="label-1 py-3 text-cyan">Your Mod Stash (worth listing)</div>
+            <div className="label-1 py-3">Your mod stash (worth listing)</div>
             {stashListMods.length === 0 ? (
               <div className="body-1 py-6">
                 {signedIn ? (

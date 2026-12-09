@@ -38,25 +38,25 @@ const PRIMARY_LINKS = [
 
 const DRAWER_GROUPS = [
   {
-    label: "Live Session",
+    label: "Session",
     links: [
-      { href: "/", label: "Orbiter Desk", icon: LayoutDashboard },
-      { href: "/flips", label: "Market Deals", icon: Sparkles },
+      { href: "/", label: "Desk", icon: LayoutDashboard },
+      { href: "/flips", label: "Deals", icon: Sparkles },
       { href: "/watchlist", label: "Watchlist", icon: Star },
       { href: "/alerts", label: "Alerts", icon: Bell },
     ],
   },
   {
-    label: "Farming Arsenal",
+    label: "Farming",
     links: [
       { href: "/syndicates", label: "Syndicates", icon: Shield },
       { href: "/ducats", label: "Baro Ducats", icon: Coins },
-      { href: "/relics", label: "Void Relics", icon: Gem },
+      { href: "/relics", label: "Relics", icon: Gem },
       { href: "/mods", label: "Mod Stash", icon: Layers },
     ],
   },
   {
-    label: "Diagnostics",
+    label: "System",
     links: [{ href: "/status", label: "Scan Status", icon: Activity }],
   },
 ] as const;
@@ -80,22 +80,22 @@ export function SiteHeaderBar({
   const statusActive = isRouteActive(pathname, "/status");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line-strong bg-rail">
-      {/* Tier 1: Orbiter Telemetry Strip */}
-      <div className="hidden border-b border-line bg-void-inset sm:block">
+    <header className="sticky top-0 z-30 border-b border-line bg-rail">
+      {/* Tier 1: Quiet Status & Account Strip */}
+      <div className="hidden border-b border-line/80 bg-void-inset sm:block">
         <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
-            <span className="label-1 text-platinum-dim">Origin System · PC Market</span>
+            <span className="caption-1 font-medium text-platinum-dim">Warframe.market · PC</span>
             <Link
               href="/status"
               aria-current={statusActive ? "page" : undefined}
               className={`desk-interactive inline-flex items-center gap-2 text-xs ${
                 statusActive ? "text-cyan" : "text-platinum-faint hover:text-platinum"
               }`}
-              title="View catalog scan diagnostics"
+              title="View catalog scan status"
             >
               <ScanStatusBadge status={status} compact />
-              <span className="font-mono-num">sync {lastRunLabel}</span>
+              <span className="font-mono-num">updated {lastRunLabel}</span>
             </Link>
           </div>
 
@@ -111,7 +111,7 @@ export function SiteHeaderBar({
                 <form action={signOut}>
                   <button
                     type="submit"
-                    className="desk-interactive inline-flex items-center gap-1 text-xs font-semibold text-platinum-faint hover:text-cyan"
+                    className="desk-interactive inline-flex items-center gap-1 text-xs font-medium text-platinum-faint hover:text-cyan"
                   >
                     <LogOut size={12} strokeWidth={1.75} aria-hidden />
                     Sign out
@@ -121,7 +121,7 @@ export function SiteHeaderBar({
             ) : (
               <Link
                 href={loginHref}
-                className="desk-interactive inline-flex items-center gap-1.5 text-xs font-semibold text-cyan hover:text-cyan-bright"
+                className="desk-interactive inline-flex items-center gap-1.5 text-xs font-medium text-cyan hover:text-cyan-bright"
               >
                 <LogIn size={12} strokeWidth={1.75} aria-hidden />
                 Sign in for Watchlist &amp; Stash
@@ -131,16 +131,16 @@ export function SiteHeaderBar({
         </div>
       </div>
 
-      {/* Tier 2: Main Mode Console Rail */}
+      {/* Tier 2: Main Navigation Bar */}
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-6">
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="desk-interactive flex shrink-0 items-center gap-2.5 py-1 hover:opacity-90"
+            className="desk-interactive flex shrink-0 items-center gap-2.5 rounded py-1 hover:opacity-90"
           >
-            <BrandMark size={30} />
-            <span className="font-display text-lg font-bold tracking-[0.08em] text-platinum uppercase">
+            <BrandMark size={28} />
+            <span className="font-display text-base font-bold tracking-tight text-platinum">
               Tenno <span className="text-cyan">Desk</span>
             </span>
           </Link>
@@ -153,10 +153,10 @@ export function SiteHeaderBar({
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`desk-interactive font-display inline-flex h-9 items-center px-3 text-xs font-bold tracking-[0.1em] uppercase wf-chamfer-sm ${
+                  className={`desk-interactive inline-flex h-9 items-center rounded border px-3 text-sm font-medium ${
                     active
-                      ? "bg-cyan text-void"
-                      : "text-platinum-dim hover:bg-void-panel hover:text-platinum"
+                      ? "border-cyan/45 bg-void-panel text-cyan"
+                      : "border-transparent text-platinum-dim hover:bg-void-raised hover:text-platinum"
                   }`}
                 >
                   {link.label}
@@ -173,7 +173,7 @@ export function SiteHeaderBar({
 
           <button
             type="button"
-            className="desk-interactive inline-flex h-11 w-11 shrink-0 items-center justify-center border border-line-strong bg-void-raised text-platinum-dim hover:border-cyan hover:text-cyan xl:hidden"
+            className="desk-interactive inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-line bg-void-raised text-platinum-dim hover:border-line-strong hover:text-platinum xl:hidden"
             aria-expanded={open}
             aria-label={open ? "Close navigation" : "Open navigation"}
             onClick={() => setOpen((value) => !value)}
@@ -190,12 +190,12 @@ export function SiteHeaderBar({
       {open ? (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-line-strong bg-void-inset px-4 py-4 sm:px-6 xl:hidden"
+          className="border-t border-line bg-void-inset px-4 py-4 sm:px-6 xl:hidden"
         >
           <div className="mx-auto grid max-w-[1440px] gap-4 sm:grid-cols-3">
             {DRAWER_GROUPS.map((group) => (
               <div key={group.label} className="flex flex-col gap-1">
-                <span className="label-1 px-2 pb-1 text-cyan">{group.label}</span>
+                <span className="label-1 px-2 pb-1">{group.label}</span>
                 {group.links.map((link) => {
                   const Icon = link.icon;
                   const active = isRouteActive(pathname, link.href);
@@ -205,16 +205,16 @@ export function SiteHeaderBar({
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setOpen(false)}
-                      className={`desk-interactive flex min-h-11 items-center gap-2.5 px-3 py-2 text-sm font-medium wf-chamfer-sm ${
+                      className={`desk-interactive flex min-h-11 items-center gap-2.5 rounded border px-3 py-2 text-sm font-medium ${
                         active
-                          ? "bg-cyan text-void font-semibold"
-                          : "text-platinum-dim hover:bg-void-raised hover:text-platinum"
+                          ? "border-cyan/45 bg-void-panel text-cyan"
+                          : "border-transparent text-platinum-dim hover:bg-void-raised hover:text-platinum"
                       }`}
                     >
                       <Icon
                         size={16}
                         strokeWidth={1.75}
-                        className={active ? "text-void" : "text-platinum-faint"}
+                        className={active ? "text-cyan" : "text-platinum-faint"}
                         aria-hidden
                       />
                       <span>{link.label}</span>
@@ -239,7 +239,7 @@ export function SiteHeaderBar({
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="desk-interactive inline-flex min-h-11 items-center gap-1.5 border border-line-strong bg-void-raised px-3 text-xs font-semibold text-platinum-dim hover:border-cyan hover:text-cyan"
+                  className="desk-interactive inline-flex min-h-11 items-center gap-1.5 rounded border border-line bg-void-raised px-3 text-xs font-medium text-platinum-dim hover:border-line-strong hover:text-platinum"
                 >
                   <LogOut size={14} strokeWidth={1.75} aria-hidden />
                   Sign out
@@ -249,7 +249,7 @@ export function SiteHeaderBar({
               <Link
                 href={loginHref}
                 onClick={() => setOpen(false)}
-                className="desk-interactive inline-flex min-h-11 items-center gap-1.5 bg-cyan px-4 text-xs font-bold tracking-wider text-void uppercase wf-chamfer-sm hover:bg-cyan-bright"
+                className="desk-interactive inline-flex min-h-11 items-center gap-1.5 rounded border border-cyan/50 bg-cyan/15 px-4 text-xs font-semibold text-cyan hover:bg-cyan/25"
               >
                 <LogIn size={14} strokeWidth={1.75} aria-hidden />
                 Sign in

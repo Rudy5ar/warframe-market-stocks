@@ -17,7 +17,7 @@ export function FilterInput({
       <Search
         size={14}
         strokeWidth={1.75}
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-cyan/70"
+        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-platinum-faint"
         aria-hidden
       />
       <input
@@ -25,14 +25,14 @@ export function FilterInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="desk-interactive h-10 w-full border border-line-strong bg-void-inset pr-8 pl-9 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan"
+        className="desk-interactive h-10 w-full rounded border border-line-strong bg-void-inset pr-8 pl-9 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan"
       />
       {value ? (
         <button
           type="button"
           onClick={() => onChange("")}
           aria-label="Clear filter"
-          className="desk-interactive absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center text-platinum-faint hover:bg-void-panel hover:text-cyan"
+          className="desk-interactive absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-platinum-faint hover:bg-void-panel hover:text-cyan"
         >
           <X size={14} strokeWidth={1.75} aria-hidden />
         </button>

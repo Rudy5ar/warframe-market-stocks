@@ -8,7 +8,7 @@ import { signIn, signUp, type AuthFormState } from "@/lib/auth/actions";
 const INITIAL: AuthFormState = { error: null, message: null };
 
 const fieldClass =
-  "desk-interactive h-10 w-full border border-line-strong bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan";
+  "desk-interactive h-10 w-full rounded border border-line-strong bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan";
 
 export function AuthForm({
   mode,
@@ -27,8 +27,10 @@ export function AuthForm({
       : `/login?next=${encodeURIComponent(next)}`;
 
   return (
-    <div className="bg-line-strong p-px wf-chamfer">
-      <form action={formAction} className="flex flex-col gap-4 bg-void-raised p-6 wf-chamfer">
+    <form
+      action={formAction}
+      className="flex flex-col gap-4 rounded-md border border-line bg-void-raised p-6"
+    >
         <input type="hidden" name="next" value={next} />
         <label className="flex flex-col gap-1.5 text-sm font-medium text-platinum-dim">
           Email
@@ -66,7 +68,7 @@ export function AuthForm({
         <button
           type="submit"
           disabled={pending}
-          className="desk-interactive font-display min-h-10 bg-cyan px-4 text-xs font-bold tracking-wider text-void uppercase wf-chamfer-sm hover:bg-cyan-bright disabled:opacity-50"
+          className="desk-interactive min-h-10 rounded bg-cyan px-4 text-xs font-semibold text-void hover:bg-cyan-bright disabled:opacity-50"
         >
           {pending ? "Working…" : mode === "login" ? "Sign in" : "Create account"}
         </button>
@@ -78,7 +80,6 @@ export function AuthForm({
             </Link>
           </p>
         ) : null}
-      </form>
-    </div>
+    </form>
   );
 }

@@ -1,33 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  /* Warframe Star-Chart / Orbiter Console palette — deep space indigo, cold titanium steel, Tenno HUD cyan */
-  --void: #080c14;
-  --rail: #0b111c;
-  --void-raised: #101826;
-  --void-panel: #162133;
-  --void-inset: #060910;
-  --line: #1f2e45;
-  --line-strong: #324969;
+  /* Warframe Star-Chart Dusk palette — deep midnight navy, brushed steel, calm cerulean */
+  --void: #0a0f18;
+  --rail: #0e1522;
+  --void-raised: #131c2c;
+  --void-panel: #1a2538;
+  --void-inset: #080c14;
+  --line: #233148;
+  --line-strong: #334663;
 
   /* Cool titanium-white ink ramp — all >= 4.5:1 AA contrast on ground and raised surfaces */
-  --platinum: #e8f0fa;
-  --platinum-dim: #a3b5cc;
-  --platinum-faint: #7c93b0;
+  --platinum: #e9eff7;
+  --platinum-dim: #a8b7cc;
+  --platinum-faint: #8195b0;
 
-  /* Tenno HUD Cyan (primary interactive accent), Orokin Gold (Prime/Ducats only), Void Jade, Kuva Crimson */
-  --cyan: #52c4e8;
-  --cyan-bright: #7cd6f5;
-  --cyan-dim: #215b70;
-  --gold: #dfc06c;
-  --gold-bright: #edd48d;
-  --gold-dim: #7c6731;
-  --teal: #46d19a;
-  --teal-dim: #1d644a;
-  --amber: #e6b05c;
-  --amber-dim: #7a5a24;
-  --red: #ef7373;
-  --red-dim: #7c3136;
+  /* Starlight Cerulean (primary accent), Orokin Gold (Prime/Ducats), Void Jade, Kuva Crimson */
+  --cyan: #5bb3d6;
+  --cyan-bright: #7bc7e4;
+  --cyan-dim: #28586e;
+  --gold: #d9bb6c;
+  --gold-bright: #e8cf8c;
+  --gold-dim: #786634;
+  --teal: #4bc898;
+  --teal-dim: #1f5f49;
+  --amber: #e2ad5a;
+  --amber-dim: #775926;
+  --red: #e67676;
+  --red-dim: #79353a;
 
   --background: var(--void);
   --foreground: var(--platinum);
@@ -67,9 +67,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-exo-2), system-ui, sans-serif;
-  --font-display: var(--font-rajdhani), system-ui, sans-serif;
-  --font-mono: var(--font-azeret-mono), ui-monospace, monospace;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 }
 
 @layer base {
@@ -102,7 +102,7 @@
   }
 
   ::selection {
-    background: rgb(82 196 232 / 0.28);
+    background: rgb(91 179 214 / 0.28);
     color: var(--platinum);
   }
 
@@ -116,19 +116,18 @@
   }
 
   dialog::backdrop {
-    background: rgb(4 7 12 / 0.84);
+    background: rgb(6 10 18 / 0.8);
     backdrop-filter: blur(4px);
   }
 }
 
-/* Named text styles snapped to the Tailwind type scale */
+/* Named text styles snapped to the Tailwind type scale — calm sentence case */
 .heading-1 {
   font-family: var(--font-display);
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
   color: var(--platinum);
 }
 
@@ -143,16 +142,15 @@
   font-family: var(--font-display);
   font-size: 1.125rem;
   line-height: 1.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--platinum);
 }
 
 .title-1 {
   font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
   font-weight: 600;
   color: var(--platinum);
 }
@@ -165,11 +163,11 @@
 }
 
 .label-1 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   line-height: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--platinum-faint);
 }
@@ -191,56 +189,9 @@
   font-feature-settings: "tnum" 1;
 }
 
-/* Warframe 45-degree chamfered console shells (unbroken 1px border via outer shell + inner clip) */
-.wf-chamfer {
-  clip-path: polygon(
-    0 0,
-    calc(100% - 12px) 0,
-    100% 12px,
-    100% 100%,
-    12px 100%,
-    0 calc(100% - 12px)
-  );
-}
-
-.wf-chamfer-sm {
-  clip-path: polygon(
-    0 0,
-    calc(100% - 7px) 0,
-    100% 7px,
-    100% 100%,
-    7px 100%,
-    0 calc(100% - 7px)
-  );
-}
-
-/* Warframe Arsenal / Codex reticle-bracketed item frame */
-.wf-reticle {
-  position: relative;
-  box-shadow: inset 0 1px 0 rgb(232 240 250 / 0.08);
-}
-
-.wf-reticle::before,
-.wf-reticle::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  pointer-events: none;
-}
-
-.wf-reticle::before {
-  top: 2px;
-  left: 2px;
-  border-top: 1.5px solid rgb(82 196 232 / 0.55);
-  border-left: 1.5px solid rgb(82 196 232 / 0.55);
-}
-
-.wf-reticle::after {
-  right: 2px;
-  bottom: 2px;
-  border-right: 1.5px solid rgb(82 196 232 / 0.55);
-  border-bottom: 1.5px solid rgb(82 196 232 / 0.55);
+/* Subtle metallic inner edge on item portrait frames */
+.wf-frame {
+  box-shadow: inset 0 1px 0 rgb(233 239 247 / 0.07);
 }
 
 /* Deliberate motion primitives */
@@ -266,6 +217,7 @@
   left: -9999px;
   top: 0.5rem;
   z-index: 60;
+  border-radius: 0.25rem;
   border: 1px solid var(--cyan);
   background: var(--void-raised);
   padding: 0.5rem 1rem;
@@ -294,7 +246,7 @@
 
 .scroll-thin::-webkit-scrollbar-thumb {
   background: var(--line-strong);
-  border-radius: 2px;
+  border-radius: 999px;
 }
 
 @keyframes desk-shimmer {
