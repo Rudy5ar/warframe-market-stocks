@@ -23,15 +23,20 @@ export default async function WatchlistPage() {
         description={`Pinned items are scanned first each cycle, ahead of the catalog rotation. Up to ${MAX_WATCHLIST_PINS} pins per account.`}
         actions={
           user ? (
-            <span className="font-mono-num text-xs text-platinum-faint">
-              {rows.length} / {MAX_WATCHLIST_PINS} pins
-            </span>
+            <div className="rounded border border-line bg-void-raised px-4 py-2 text-xs text-platinum-faint">
+              Pins{" "}
+              <span className="font-mono-num ml-1 font-semibold text-platinum">
+                {rows.length} / {MAX_WATCHLIST_PINS}
+              </span>
+            </div>
           ) : undefined
         }
       />
       {user ? (
         <>
-          <AddWatchlistForm />
+          <div className="rounded-lg border border-line bg-void-raised p-4">
+            <AddWatchlistForm />
+          </div>
           <WatchlistTable rows={rows} />
         </>
       ) : (

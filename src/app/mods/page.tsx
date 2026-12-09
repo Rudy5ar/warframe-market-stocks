@@ -1,7 +1,4 @@
-import {
-  AddModStashForm,
-  BulkAddModStashForm,
-} from "@/components/ModStashForms";
+import { AddModStashForm, BulkAddModStashForm } from "@/components/ModStashForms";
 import { DiscoveryTable, StashTable } from "@/components/ModsTables";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SignInHint } from "@/components/ui/SignInHint";
@@ -31,19 +28,23 @@ export default async function ModsPage() {
         description={`Track excess mods and see which are worth listing instead of dissolving for endo. List if sell is at least ${minSell}p.`}
       />
 
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-display text-base font-semibold text-platinum">Your stash</h2>
+          <h2 className="heading-2">Your stash</h2>
           {user ? (
-            <span className="font-mono-num text-xs text-platinum-faint">
+            <span className="font-mono-num caption-1">
               {stash.length} / {MAX_MOD_STASH_ITEMS} mods
             </span>
           ) : null}
         </div>
         {user ? (
           <>
-            <AddModStashForm />
-            <BulkAddModStashForm />
+            <div className="flex flex-col gap-4 rounded-lg border border-line bg-void-raised p-4">
+              <AddModStashForm />
+              <div className="border-t border-line pt-4">
+                <BulkAddModStashForm />
+              </div>
+            </div>
             <StashTable rows={stash} />
           </>
         ) : (
@@ -51,13 +52,11 @@ export default async function ModsPage() {
         )}
       </section>
 
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className="font-display text-base font-semibold text-platinum">
-            Casual fodder (top by sell)
-          </h2>
-          <p className="text-sm text-platinum-faint">
-            Vault / nightmare / loot / bounty-set rares you usually dissolve — ranked by current
+      <section className="flex flex-col gap-4">
+        <div className="max-w-2xl">
+          <h2 className="heading-2">Casual fodder (top by sell)</h2>
+          <p className="body-1 mt-1">
+            Vault, nightmare, loot, and bounty-set rares you usually dissolve — ranked by current
             sell so the ones worth listing float up. Augments stay on Syndicates.
           </p>
         </div>

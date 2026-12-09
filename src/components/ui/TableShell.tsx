@@ -8,7 +8,7 @@ export function TableShell({
   minWidth?: string;
 }) {
   return (
-    <div className="scroll-thin max-h-[72vh] overflow-auto rounded-xl border border-line bg-void-raised shadow-sm">
+    <div className="scroll-thin max-h-[72vh] overflow-auto rounded-lg border border-line bg-void-raised">
       <table className="w-full border-collapse text-sm" style={{ minWidth }}>
         {children}
       </table>
@@ -16,10 +16,20 @@ export function TableShell({
   );
 }
 
-export function Th({ children, className = "" }: { children?: ReactNode; className?: string }) {
+export function Th({
+  children,
+  align = "left",
+  className = "",
+}: {
+  children?: ReactNode;
+  align?: "left" | "right";
+  className?: string;
+}) {
   return (
     <th
-      className={`sticky top-0 z-[1] border-b border-line bg-void-panel px-3.5 py-2.5 text-left text-[11px] font-semibold tracking-wider text-platinum-faint uppercase ${className}`}
+      className={`label-1 sticky top-0 z-[1] border-b border-line bg-rail px-4 py-3 ${
+        align === "right" ? "text-right" : "text-left"
+      } ${className}`}
     >
       {children}
     </th>
@@ -28,7 +38,7 @@ export function Th({ children, className = "" }: { children?: ReactNode; classNa
 
 export function Tr({ children }: { children: ReactNode }) {
   return (
-    <tr className="border-b border-line/70 transition-colors last:border-b-0 hover:bg-void-panel/60">
+    <tr className="desk-row border-b border-line/70 last:border-b-0 hover:bg-void-panel/60">
       {children}
     </tr>
   );

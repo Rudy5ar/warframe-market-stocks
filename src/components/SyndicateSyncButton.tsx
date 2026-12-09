@@ -50,12 +50,12 @@ export function SyndicateSyncButton({
         role="status"
         aria-label={`Syncing ${syndicate}: ${pct}%`}
       >
-        <RefreshCw size={12} className="animate-spin text-teal" />
-        <div className="h-1.5 w-24 overflow-hidden rounded border border-line bg-void-raised">
-          <div className="h-full bg-teal transition-[width]" style={{ width: `${pct}%` }} />
+        <RefreshCw size={13} strokeWidth={1.75} className="animate-spin text-teal" aria-hidden />
+        <div className="h-1.5 w-24 overflow-hidden rounded border border-line bg-void-inset">
+          <div className="h-full bg-teal" style={{ width: `${pct}%` }} />
         </div>
-        <span className="font-mono-num text-xs font-medium text-teal">{pct}%</span>
-        <span className="font-mono-num text-xs text-platinum-faint">
+        <span className="font-mono-num text-xs font-semibold text-teal">{pct}%</span>
+        <span className="font-mono-num caption-1">
           {progress.done}/{progress.total}
         </span>
       </div>
@@ -64,16 +64,14 @@ export function SyndicateSyncButton({
 
   return (
     <div className="flex items-center gap-2">
-      {failedCount > 0 ? (
-        <span className="text-xs text-amber">{failedCount} failed</span>
-      ) : null}
+      {failedCount > 0 ? <span className="text-xs text-amber">{failedCount} failed</span> : null}
       <button
         type="button"
         onClick={handleSync}
         disabled={urlNames.length === 0}
-        className="flex items-center gap-1.5 rounded-lg border border-line bg-void-raised px-3 py-1.5 text-xs font-medium text-platinum-dim transition-colors hover:border-gold/40 hover:text-gold disabled:opacity-50"
+        className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded border border-line bg-void-raised px-3 py-1.5 text-xs font-semibold text-platinum-dim hover:border-gold hover:text-gold disabled:opacity-50"
       >
-        <RefreshCw size={12} />
+        <RefreshCw size={13} strokeWidth={1.75} aria-hidden />
         Sync all ({urlNames.length})
       </button>
     </div>

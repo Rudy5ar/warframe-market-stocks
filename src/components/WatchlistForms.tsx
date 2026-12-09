@@ -13,10 +13,10 @@ function AddSubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="flex items-center gap-1.5 rounded-sm border border-teal-dim bg-teal-dim/10 px-3 py-2 text-sm font-medium text-teal transition-colors hover:bg-teal-dim/20 disabled:opacity-50"
+      className="desk-interactive inline-flex h-10 items-center gap-1.5 rounded border border-gold bg-gold px-4 text-xs font-semibold text-void hover:bg-gold-bright disabled:opacity-50"
     >
-      <Plus size={14} />
-      {pending ? "Adding…" : "Pin"}
+      <Plus size={14} strokeWidth={1.75} aria-hidden />
+      {pending ? "Pinning…" : "Pin item"}
     </button>
   );
 }
@@ -40,7 +40,7 @@ export function AddWatchlistForm() {
           formRef.current?.reset();
           setPickerKey((key) => key + 1);
         }}
-        className="flex gap-2"
+        className="flex flex-wrap gap-2"
       >
         <CatalogPicker
           key={pickerKey}
@@ -60,9 +60,9 @@ function RemoveSubmitButton() {
       type="submit"
       disabled={pending}
       aria-label="Remove from watchlist"
-      className="rounded-sm border border-line p-1.5 text-platinum-faint transition-colors hover:border-red/50 hover:text-red disabled:opacity-50"
+      className="desk-interactive inline-flex h-8 w-8 items-center justify-center rounded border border-line text-platinum-faint hover:border-red/50 hover:text-red disabled:opacity-50"
     >
-      <X size={14} />
+      <X size={14} strokeWidth={1.75} aria-hidden />
     </button>
   );
 }
@@ -82,14 +82,19 @@ function ToggleSubmitButton({ isWatchlisted }: { isWatchlisted: boolean }) {
     <button
       type="submit"
       disabled={pending}
-      className={`flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
+      className={`desk-interactive inline-flex min-h-10 items-center gap-1.5 rounded border px-3.5 text-xs font-semibold disabled:opacity-50 ${
         isWatchlisted
-          ? "border-amber-dim bg-amber-dim/10 text-amber hover:bg-amber-dim/20"
-          : "border-line text-platinum-dim hover:border-line-strong hover:text-platinum"
+          ? "border-gold bg-gold/15 text-gold hover:bg-gold/25"
+          : "border-line-strong bg-void-raised text-platinum-dim hover:border-gold hover:text-gold"
       }`}
     >
-      <Star size={14} fill={isWatchlisted ? "currentColor" : "none"} />
-      {pending ? "Saving…" : isWatchlisted ? "Pinned" : "Pin"}
+      <Star
+        size={14}
+        strokeWidth={1.75}
+        fill={isWatchlisted ? "currentColor" : "none"}
+        aria-hidden
+      />
+      {pending ? "Saving…" : isWatchlisted ? "Pinned" : "Pin item"}
     </button>
   );
 }

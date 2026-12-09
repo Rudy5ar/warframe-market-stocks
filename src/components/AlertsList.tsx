@@ -23,9 +23,9 @@ const TYPE_STYLE: Record<AlertRow["type"], string> = {
 function AlertIcon({ type }: { type: AlertRow["type"] }) {
   const className = `h-3.5 w-3.5 ${TYPE_STYLE[type]}`;
   return type === "spread" ? (
-    <TrendingUp className={className} aria-hidden />
+    <TrendingUp className={className} strokeWidth={1.75} aria-hidden />
   ) : (
-    <ArrowDownRight className={className} aria-hidden />
+    <ArrowDownRight className={className} strokeWidth={1.75} aria-hidden />
   );
 }
 
@@ -44,10 +44,24 @@ export function AlertsTable({ rows }: { rows: AlertRow[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <FilterInput value={query} onChange={setQuery} placeholder="Filter alerts…" />
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <FilterInput value={query} onChange={setQuery} placeholder="Filter alerts…" />
+        <span className="font-mono-num caption-1">
+          {filtered.length} {filtered.length === 1 ? "alert" : "alerts"}
+        </span>
+      </div>
       {filtered.length === 0 ? (
-        <EmptyState>No alerts match that filter.</EmptyState>
+        <EmptyState>
+          No alerts match &ldquo;{query}&rdquo;.{" "}
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="font-semibold text-gold hover:underline"
+          >
+            Clear filter
+          </button>
+        </EmptyState>
       ) : (
         <TableShell minWidth="640px">
           <thead>
@@ -55,26 +69,26 @@ export function AlertsTable({ rows }: { rows: AlertRow[] }) {
               <Th>Type</Th>
               <Th>Item</Th>
               <Th>Detail</Th>
-              <Th>Fired</Th>
+              <Th align="right">Fired</Th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((row) => (
               <Tr key={row.id}>
-                <td className="px-3 py-2">
+                <td className="px-4 py-3">
                   <span
-                    className={`flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide ${TYPE_STYLE[row.type]}`}
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase ${TYPE_STYLE[row.type]}`}
                   >
                     <AlertIcon type={row.type} />
                     {TYPE_LABEL[row.type]}
                   </span>
                 </td>
-                <td className="px-3 py-2">
+                <td className="px-4 py-3">
                   <ItemNameLink urlName={row.urlName} name={row.itemName} thumb={row.thumb} />
                 </td>
-                <td className="font-mono-num px-3 py-2 text-platinum-dim">{alertDetail(row)}</td>
+                <td className="font-mono-num px-4 py-3 text-platinum-dim">{alertDetail(row)}</td>
                 <td
-                  className="px-3 py-2 text-xs text-platinum-faint"
+                  className="font-mono-num caption-1 px-4 py-3 text-right"
                   title={formatDateTime(row.createdAt)}
                 >
                   {formatRelativeTime(row.createdAt)}

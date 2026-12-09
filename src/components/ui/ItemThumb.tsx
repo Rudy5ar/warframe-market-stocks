@@ -13,7 +13,7 @@ export function ItemThumb({
   if (!src) {
     return (
       <span
-        className="shrink-0 rounded-sm border border-line bg-void-panel"
+        className="orokin-slot shrink-0 rounded border border-line-strong bg-void-inset"
         style={{ width: dim, height: dim }}
         aria-hidden
       />
@@ -27,7 +27,7 @@ export function ItemThumb({
       alt=""
       width={size}
       height={size}
-      className="shrink-0 rounded-sm border border-line bg-void-panel object-contain p-0.5"
+      className="orokin-slot shrink-0 rounded border border-line-strong bg-void-inset object-contain p-0.5"
       style={{ width: dim, height: dim }}
     />
   );

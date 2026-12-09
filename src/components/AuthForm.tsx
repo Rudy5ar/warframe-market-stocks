@@ -8,7 +8,7 @@ import { signIn, signUp, type AuthFormState } from "@/lib/auth/actions";
 const INITIAL: AuthFormState = { error: null, message: null };
 
 const fieldClass =
-  "w-full rounded-lg border border-line bg-void-panel px-3.5 py-2 text-sm text-platinum placeholder:text-platinum-faint transition-colors hover:border-line-strong focus:border-gold";
+  "desk-interactive h-10 w-full rounded border border-line bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-gold";
 
 export function AuthForm({
   mode,
@@ -27,9 +27,12 @@ export function AuthForm({
       : `/login?next=${encodeURIComponent(next)}`;
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form
+      action={formAction}
+      className="flex flex-col gap-4 rounded-lg border border-line bg-void-raised p-6"
+    >
       <input type="hidden" name="next" value={next} />
-      <label className="flex flex-col gap-1.5 text-sm text-platinum-dim">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-platinum-dim">
         Email
         <input
           className={fieldClass}
@@ -39,11 +42,14 @@ export function AuthForm({
           required
         />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm text-platinum-dim">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-platinum-dim">
         <span className="flex items-center justify-between">
           <span>Password</span>
           {mode === "login" ? (
-            <Link href="/forgot-password" className="text-xs text-platinum-faint hover:text-teal">
+            <Link
+              href="/forgot-password"
+              className="desk-interactive caption-1 font-medium hover:text-gold"
+            >
               Forgot password?
             </Link>
           ) : null}
@@ -62,14 +68,14 @@ export function AuthForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-gold px-4 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-gold/90 disabled:opacity-50"
+        className="desk-interactive min-h-10 rounded border border-gold bg-gold px-4 text-sm font-semibold text-void hover:bg-gold-bright disabled:opacity-50"
       >
         {pending ? "Working…" : mode === "login" ? "Sign in" : "Create account"}
       </button>
       {mode === "signup" || showSignupLink ? (
-        <p className="text-sm text-platinum-faint">
+        <p className="body-1">
           {mode === "login" ? "No account yet?" : "Already have one?"}{" "}
-          <Link href={otherHref} className="font-medium text-gold hover:underline">
+          <Link href={otherHref} className="font-semibold text-gold hover:underline">
             {mode === "login" ? "Create one" : "Sign in"}
           </Link>
         </p>

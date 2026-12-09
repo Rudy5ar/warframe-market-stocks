@@ -18,10 +18,10 @@ export function WfmLink({
       rel="noopener noreferrer"
       aria-label={`Open ${itemName} on warframe.market`}
       title="Open on warframe.market"
-      className="inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-1 text-xs font-medium text-platinum-faint transition-colors hover:border-line hover:bg-void-panel hover:text-gold"
+      className="desk-interactive inline-flex min-h-8 items-center gap-1 rounded border border-transparent px-2 py-1 text-xs font-medium text-platinum-dim hover:border-line-strong hover:bg-void-panel hover:text-gold"
     >
       {label ? <span>{label}</span> : null}
-      <ExternalLink size={13} />
+      <ExternalLink size={13} strokeWidth={1.75} aria-hidden />
     </a>
   );
 }

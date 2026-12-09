@@ -16,7 +16,7 @@ const LABELS: Record<string, string> = {
 export function RecBadge({ recommendation }: { recommendation: string | null | undefined }) {
   if (!recommendation || recommendation === "unknown") {
     return (
-      <span className="inline-block rounded-md border border-line px-2 py-0.5 text-xs text-platinum-faint">
+      <span className="inline-block rounded border border-line px-2 py-0.5 text-xs text-platinum-faint">
         —
       </span>
     );
@@ -25,15 +25,15 @@ export function RecBadge({ recommendation }: { recommendation: string | null | u
   const key = recommendation.toLowerCase();
   const label = LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
   const tone = GOOD_BUY.has(key)
-    ? "border-teal/35 bg-teal/15 text-teal"
+    ? "border-teal/40 bg-teal/12 text-teal"
     : GOOD_SELL.has(key)
-      ? "border-gold/40 bg-gold/15 text-gold"
+      ? "border-gold/45 bg-gold/12 text-gold"
       : WARN.has(key)
-        ? "border-red/35 bg-red/12 text-red"
+        ? "border-red/40 bg-red/12 text-red"
         : "border-line bg-void-panel text-platinum-dim";
 
   return (
-    <span className={`inline-block rounded-md border px-2.5 py-0.5 text-xs font-semibold ${tone}`}>
+    <span className={`inline-block rounded border px-2 py-0.5 text-xs font-semibold ${tone}`}>
       {label}
     </span>
   );

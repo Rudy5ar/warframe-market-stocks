@@ -42,8 +42,8 @@ export default async function FlipsPage({
         description="Live just-posted in-game listings (< 60s) compared against 48h medians with 1-click whisper copy, plus broader catalog bargains and spikes."
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-void-raised p-4">
+        <div className="flex flex-wrap items-center gap-2">
           <FilterChip href={dealsHref("live", minVol)} active={mode === "live"}>
             Live right now (&lt; 60s)
           </FilterChip>
@@ -58,10 +58,8 @@ export default async function FlipsPage({
           </FilterChip>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wider text-platinum-faint uppercase">
-            48h Vol
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="label-1">48h Vol</span>
           <FilterChip href={dealsHref(mode, 5)} active={minVol === 5}>
             5+
           </FilterChip>

@@ -14,15 +14,17 @@ export function ItemNameLink({
   orphan?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex min-w-0 items-center gap-3">
       <ItemPreviewThumb urlName={urlName} itemName={name} thumb={thumb} size={32} />
       <Link
         href={`/items/${urlName}`}
-        className="flex min-w-0 flex-col text-platinum transition-colors hover:text-gold"
+        className="desk-interactive flex min-w-0 flex-col text-platinum hover:text-gold"
       >
         <span className="truncate font-medium">{name}</span>
         {orphan ? (
-          <span className="text-[10px] tracking-wide text-amber uppercase">pending sync</span>
+          <span className="text-xs font-medium tracking-wide text-amber uppercase">
+            pending sync
+          </span>
         ) : null}
       </Link>
     </div>

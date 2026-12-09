@@ -36,12 +36,16 @@ export default async function LoginPage({
         title="Sign in"
         description="Your watchlist and mod stash stay on this account. Market boards are shared."
       />
-      {callbackError ? <p className="text-sm text-red">{callbackError}</p> : null}
+      {callbackError ? (
+        <p className="rounded border border-red/40 bg-red/12 px-4 py-3 text-sm text-red">
+          {callbackError}
+        </p>
+      ) : null}
       <AuthForm mode="login" next={next} showSignupLink={signupsOpen} />
-      <p className="text-xs text-platinum-faint">
-        Just browsing flips?{" "}
-        <Link href="/" className="text-teal hover:underline">
-          Back to home
+      <p className="caption-1">
+        Just browsing deals?{" "}
+        <Link href="/" className="font-semibold text-gold hover:underline">
+          Return to Workbench
         </Link>
       </p>
     </div>

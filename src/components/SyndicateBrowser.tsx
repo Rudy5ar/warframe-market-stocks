@@ -7,11 +7,12 @@ import { SyndicateSyncButton } from "@/components/SyndicateSyncButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterInput, useTextFilter } from "@/components/ui/FilterInput";
 import { ItemNameLink } from "@/components/ui/ItemNameLink";
+import { PlatValue } from "@/components/ui/PlatValue";
 import { TableShell, Th, Tr } from "@/components/ui/TableShell";
 import { WfmLink } from "@/components/ui/WfmLink";
 import type { SyndicateSection } from "@/lib/dashboard/types";
 import { SYNDICATES, syndicateSlug } from "@/lib/dashboard/syndicates";
-import { formatDateTime, formatPlatinum, formatRelativeTime } from "@/lib/format";
+import { formatDateTime, formatRelativeTime } from "@/lib/format";
 
 interface LiveOverride {
   lowestSell: number | null;
@@ -35,7 +36,7 @@ function FreshnessCell({ scannedAt, isLive }: { scannedAt: string | null; isLive
   if (isLive) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 rounded-full border border-teal/35 bg-teal/12 px-2 py-0.5 text-[11px] font-semibold text-teal"
+        className="inline-flex items-center gap-1.5 rounded border border-teal/40 bg-teal/12 px-2 py-0.5 text-xs font-semibold text-teal"
         title={formatDateTime(scannedAt)}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
@@ -44,7 +45,7 @@ function FreshnessCell({ scannedAt, isLive }: { scannedAt: string | null; isLive
     );
   }
   if (!scannedAt) {
-    return <span className="font-mono-num text-xs text-platinum-faint">—</span>;
+    return <span className="font-mono-num caption-1">—</span>;
   }
   const ageMs = Date.now() - new Date(scannedAt).getTime();
   const isStale = ageMs > 2 * 60 * 60 * 1000;
@@ -72,38 +73,51 @@ function SyndicateTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <FilterInput value={query} onChange={setQuery} placeholder={`Filter ${section.syndicate} mods…`} />
+      <FilterInput
+        value={query}
+        onChange={setQuery}
+        placeholder={`Filter ${section.syndicate} augments…`}
+      />
       {filtered.length === 0 ? (
-        <EmptyState>No mods match that filter.</EmptyState>
+        <EmptyState>
+          No mods match &ldquo;{query}&rdquo;.{" "}
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="font-semibold text-gold hover:underline"
+          >
+            Clear filter
+          </button>
+        </EmptyState>
       ) : (
         <TableShell minWidth="640px">
           <thead>
             <tr>
               <Th>Augment mod</Th>
               <Th>Warframe / Weapon</Th>
-              <Th>Lowest sell</Th>
-              <Th>Highest buy</Th>
-              <Th>Updated</Th>
-              <Th />
+              <Th align="right">Lowest sell</Th>
+              <Th align="right">Highest buy</Th>
+              <Th align="right">Updated</Th>
+              <Th align="right">Link</Th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((mod) => (
               <Tr key={mod.urlName}>
-                <td className="px-3.5 py-2.5">
+                <td className="px-4 py-3">
                   <ItemNameLink urlName={mod.urlName} name={mod.itemName} thumb={mod.thumb} />
                 </td>
-                <td className="px-3.5 py-2.5 text-xs text-platinum-dim">{mod.compat ?? "—"}</td>
-                <td className="font-mono-num px-3.5 py-2.5 font-semibold text-gold">
-                  {formatPlatinum(mod.lowestSell)}
+                <td className="px-4 py-3 text-xs text-platinum-dim">{mod.compat ?? "—"}</td>
+                <td className="px-4 py-3 text-right">
+                  <PlatValue value={mod.lowestSell} className="font-semibold text-gold" />
                 </td>
-                <td className="font-mono-num px-3.5 py-2.5 text-platinum-dim">
-                  {formatPlatinum(mod.highestBuy)}
+                <td className="px-4 py-3 text-right">
+                  <PlatValue value={mod.highestBuy} className="text-platinum-dim" />
                 </td>
-                <td className="px-3.5 py-2.5">
+                <td className="px-4 py-3 text-right">
                   <FreshnessCell scannedAt={mod.scannedAt} isLive={liveUrls.has(mod.urlName)} />
                 </td>
-                <td className="px-3.5 py-2.5 text-right">
+                <td className="px-4 py-3 text-right">
                   <WfmLink urlName={mod.urlName} itemName={mod.itemName} />
                 </td>
               </Tr>
@@ -136,7 +150,9 @@ export function SyndicateBrowser({
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set(initialHidden));
   const [liveOverrides, setLiveOverrides] = useState<Record<string, LiveOverride>>({});
   const [verifyingSlug, setVerifyingSlug] = useState<string | null>(null);
-  const [verifyFeedback, setVerifyFeedback] = useState<Record<string, string>>({});
+  const [verifyFeedback, setVerifyFeedback] = useState<
+    Record<string, { text: string; isError?: boolean }>
+  >({});
 
   const liveUrls = useMemo(() => new Set(Object.keys(liveOverrides)), [liveOverrides]);
 
@@ -185,7 +201,11 @@ export function SyndicateBrowser({
     const slug = syndicateSlug(syndicateName);
     if (verifyingSlug) return;
     setVerifyingSlug(slug);
-    setVerifyFeedback((prev) => ({ ...prev, [slug]: "" }));
+    setVerifyFeedback((prev) => {
+      const copy = { ...prev };
+      delete copy[slug];
+      return copy;
+    });
     try {
       const res = await fetch("/api/syndicates/verify", {
         method: "POST",
@@ -196,7 +216,7 @@ export function SyndicateBrowser({
       if (!res.ok || !data.ok) {
         setVerifyFeedback((prev) => ({
           ...prev,
-          [slug]: data.error ?? "Live check failed",
+          [slug]: { text: data.error ?? "Live check failed", isError: true },
         }));
         return;
       }
@@ -211,10 +231,15 @@ export function SyndicateBrowser({
       setLiveOverrides((prev) => ({ ...prev, ...nextOverrides }));
       setVerifyFeedback((prev) => ({
         ...prev,
-        [slug]: data.cached ? "Fresh (<60s)" : `Verified ${data.items?.length ?? 0} live`,
+        [slug]: {
+          text: data.cached ? "Fresh (<60s)" : `Verified ${data.items?.length ?? 0} live`,
+        },
       }));
     } catch {
-      setVerifyFeedback((prev) => ({ ...prev, [slug]: "Network error" }));
+      setVerifyFeedback((prev) => ({
+        ...prev,
+        [slug]: { text: "Network error — try again", isError: true },
+      }));
     } finally {
       setVerifyingSlug(null);
     }
@@ -225,7 +250,7 @@ export function SyndicateBrowser({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 6-Syndicate Quick Comparison Strip */}
+      {/* 6-Syndicate Quick Comparison Matrix */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {mergedSections.map((section) => {
           const slug = syndicateSlug(section.syndicate);
@@ -236,37 +261,34 @@ export function SyndicateBrowser({
               key={slug}
               type="button"
               onClick={() => focusOnly(slug)}
-              className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-left transition-colors ${
+              className={`desk-interactive flex items-center justify-between gap-3 rounded-lg border p-4 text-left ${
                 isHidden
-                  ? "border-line/60 bg-void-raised/40 opacity-55 hover:opacity-85"
-                  : "border-line bg-void-raised hover:border-gold/50"
+                  ? "border-line bg-void-raised/40 opacity-55 hover:opacity-85"
+                  : "border-line bg-void-raised hover:border-gold/60"
               }`}
             >
               <div className="min-w-0">
-                <div className="text-[11px] font-semibold tracking-wider text-platinum-faint uppercase">
-                  {section.syndicate}
-                </div>
-                <div className="mt-1 truncate text-sm font-semibold text-platinum">
+                <div className="label-1">{section.syndicate}</div>
+                <div className="title-1 mt-1 truncate">
                   {topMod?.itemName ?? "No priced mods yet"}
                 </div>
-                <div className="mt-0.5 text-xs text-platinum-faint">
+                <div className="caption-1 mt-0.5 truncate">
                   {topMod?.compat ? `${topMod.compat} · ` : ""}
                   {section.mods.length} augments
                 </div>
               </div>
-              <span className="font-mono-num shrink-0 rounded-md border border-gold/35 bg-gold/12 px-2.5 py-1 text-base font-bold text-gold">
-                {formatPlatinum(topMod?.lowestSell ?? null)}
-              </span>
+              <PlatValue
+                value={topMod?.lowestSell ?? null}
+                className="shrink-0 rounded border border-gold/40 bg-gold/10 px-2.5 py-1 text-base font-bold text-gold"
+              />
             </button>
           );
         })}
       </div>
 
-      {/* Multi-select visibility chips */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-semibold tracking-wider text-platinum-faint uppercase">
-          Filter
-        </span>
+      {/* Multi-select visibility bar */}
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-void-raised p-4">
+        <span className="label-1">Filter</span>
         {SYNDICATES.map((name) => {
           const slug = syndicateSlug(name);
           const isHidden = hidden.has(slug);
@@ -277,13 +299,13 @@ export function SyndicateBrowser({
               onClick={() => toggle(slug)}
               aria-pressed={!isHidden}
               title={isHidden ? `Show ${name}` : `Hide ${name}`}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded border px-3 py-1 text-xs font-semibold ${
                 isHidden
-                  ? "border-line text-platinum-faint line-through hover:text-platinum-dim"
-                  : "border-gold/40 bg-gold/12 text-gold hover:bg-gold/20"
+                  ? "border-line bg-void-inset text-platinum-faint line-through hover:text-platinum-dim"
+                  : "border-gold bg-void-panel text-gold hover:bg-gold/15"
               }`}
             >
-              {isHidden ? <EyeOff size={12} /> : null}
+              {isHidden ? <EyeOff size={13} strokeWidth={1.75} aria-hidden /> : null}
               {name}
             </button>
           );
@@ -291,14 +313,23 @@ export function SyndicateBrowser({
         <button
           type="button"
           onClick={() => apply(allHidden ? new Set() : new Set(SYNDICATES.map(syndicateSlug)))}
-          className="rounded-lg border border-line bg-void-raised px-3 py-1.5 text-xs font-medium text-platinum-dim transition-colors hover:border-line-strong hover:text-platinum"
+          className="desk-interactive inline-flex min-h-9 items-center rounded border border-line bg-void-inset px-3 py-1 text-xs font-medium text-platinum-dim hover:border-line-strong hover:text-platinum"
         >
           {allHidden ? "Show all" : "Hide all"}
         </button>
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState>All syndicates are hidden. Toggle one back on above.</EmptyState>
+        <EmptyState>
+          All syndicates are hidden.{" "}
+          <button
+            type="button"
+            onClick={() => apply(new Set())}
+            className="font-semibold text-gold hover:underline"
+          >
+            Show all syndicates
+          </button>
+        </EmptyState>
       ) : (
         visible.map((section) => {
           const slug = syndicateSlug(section.syndicate);
@@ -307,33 +338,35 @@ export function SyndicateBrowser({
           return (
             <section key={section.syndicate} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-lg font-semibold text-platinum">
-                  {section.syndicate}
-                  <span className="ml-2 text-xs font-normal text-platinum-faint">
-                    {section.mods.length} augments
-                  </span>
-                </h2>
+                <div className="flex items-baseline gap-2.5">
+                  <h2 className="heading-2">{section.syndicate}</h2>
+                  <span className="font-mono-num caption-1">{section.mods.length} augments</span>
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {feedback ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-teal">
-                      <Check size={12} />
-                      {feedback}
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-medium ${
+                        feedback.isError ? "text-red" : "text-teal"
+                      }`}
+                    >
+                      {feedback.isError ? null : <Check size={13} strokeWidth={1.75} aria-hidden />}
+                      {feedback.text}
                     </span>
                   ) : null}
                   <button
                     type="button"
                     onClick={() => handleVerifyTop(section.syndicate)}
                     disabled={verifyingSlug !== null}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-teal/35 bg-teal/10 px-3 py-1.5 text-xs font-semibold text-teal transition-colors hover:bg-teal/20 disabled:opacity-50"
+                    className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded border border-teal/45 bg-teal/12 px-3 py-1.5 text-xs font-semibold text-teal hover:bg-teal/20 disabled:opacity-50"
                   >
                     {isVerifying ? (
                       <>
-                        <RefreshCw size={12} className="animate-spin" />
+                        <RefreshCw size={13} strokeWidth={1.75} className="animate-spin" aria-hidden />
                         Checking top 12…
                       </>
                     ) : (
                       <>
-                        <Zap size={12} />
+                        <Zap size={13} strokeWidth={1.75} aria-hidden />
                         Verify top 12 live
                       </>
                     )}
@@ -347,8 +380,8 @@ export function SyndicateBrowser({
                 </div>
               </div>
               {section.unscanned ? (
-                <p className="rounded-xl border border-line bg-void-raised px-4 py-3 text-xs text-platinum-faint">
-                  Not scanned yet — click Verify top 12 live or wait for the next 10-minute refresh.
+                <p className="caption-1 rounded-lg border border-line bg-void-raised px-4 py-3">
+                  Not scanned yet — select Verify top 12 live or wait for the next 10-minute refresh.
                 </p>
               ) : null}
               <SyndicateTable section={section} liveUrls={liveUrls} />

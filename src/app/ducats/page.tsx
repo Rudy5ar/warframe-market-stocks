@@ -49,11 +49,9 @@ export default async function DucatsPage({
         actions={canSync ? <CatalogSyncButton label="prices" urlNames={syncUrls} /> : undefined}
       />
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3 rounded-lg border border-line bg-void-raised p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wider text-platinum-faint uppercase">
-            View
-          </span>
+          <span className="label-1 w-12">View</span>
           <FilterChip href={ducatsHref("ducats_per_plat", tier)} active={sort === "ducats_per_plat"}>
             Best Baro junk (high d/p)
           </FilterChip>
@@ -65,10 +63,8 @@ export default async function DucatsPage({
           </FilterChip>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wider text-platinum-faint uppercase">
-            Tier
-          </span>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line/70 pt-3">
+          <span className="label-1 w-12">Tier</span>
           <FilterChip href={ducatsHref(sort, null)} active={tier === null}>
             All tiers
           </FilterChip>

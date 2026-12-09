@@ -22,10 +22,10 @@ export default async function ResetPasswordPage() {
       {user ? (
         <ResetPasswordForm />
       ) : (
-        <div className="flex flex-col gap-3 rounded-sm border border-line bg-void-raised p-4 text-sm text-platinum-dim">
+        <div className="body-1 flex flex-col gap-3 rounded-lg border border-line bg-void-raised p-6">
           <p>Your password reset link is missing or has expired.</p>
           <p>
-            <Link href="/forgot-password" className="text-teal hover:underline">
+            <Link href="/forgot-password" className="font-semibold text-gold hover:underline">
               Request a new reset link
             </Link>
           </p>

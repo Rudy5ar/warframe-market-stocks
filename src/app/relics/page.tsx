@@ -55,62 +55,58 @@ export default async function RelicsPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Relic value"
-        description="Expected platinum from Intact / Radiant openings using current lowest sells. Run the high-EV relics; sync part prices if many rows show dashes."
+        description="Expected platinum from Intact and Radiant openings using current lowest sells. Run the highest-EV relics."
         actions={canSync ? <CatalogSyncButton label="parts" urlNames={syncUrls} /> : undefined}
       />
 
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2 text-sm">
-          <span className="self-center text-[11px] tracking-wider text-platinum-faint uppercase">
-            Era
-          </span>
+      <div className="flex flex-col gap-3 rounded-lg border border-line bg-void-raised p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="label-1 w-12">Era</span>
           <FilterChip href={filterHref({ era: "all", vaulted, sort })} active={era === "all"}>
             All
           </FilterChip>
           {RELIC_ERAS.map((e) => (
-            <FilterChip
-              key={e}
-              href={filterHref({ era: e, vaulted, sort })}
-              active={era === e}
-            >
+            <FilterChip key={e} href={filterHref({ era: e, vaulted, sort })} active={era === e}>
               {e}
             </FilterChip>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2 text-sm">
-          <span className="self-center text-[11px] tracking-wider text-platinum-faint uppercase">
-            Vault
-          </span>
-          {(
-            [
-              ["all", "All"],
-              ["unvaulted", "Available"],
-              ["vaulted", "Vaulted"],
-            ] as const
-          ).map(([value, label]) => (
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="label-1 w-12">Vault</span>
+            {(
+              [
+                ["all", "All"],
+                ["unvaulted", "Available"],
+                ["vaulted", "Vaulted"],
+              ] as const
+            ).map(([value, label]) => (
+              <FilterChip
+                key={value}
+                href={filterHref({ era, vaulted: value, sort })}
+                active={vaulted === value}
+              >
+                {label}
+              </FilterChip>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="label-1">Sort</span>
             <FilterChip
-              key={value}
-              href={filterHref({ era, vaulted: value, sort })}
-              active={vaulted === value}
+              href={filterHref({ era, vaulted, sort: "radiant" })}
+              active={sort === "radiant"}
             >
-              {label}
+              Radiant EV
             </FilterChip>
-          ))}
-          <span className="self-center text-[11px] tracking-wider text-platinum-faint uppercase">
-            Sort
-          </span>
-          <FilterChip
-            href={filterHref({ era, vaulted, sort: "radiant" })}
-            active={sort === "radiant"}
-          >
-            Radiant EV
-          </FilterChip>
-          <FilterChip
-            href={filterHref({ era, vaulted, sort: "intact" })}
-            active={sort === "intact"}
-          >
-            Intact EV
-          </FilterChip>
+            <FilterChip
+              href={filterHref({ era, vaulted, sort: "intact" })}
+              active={sort === "intact"}
+            >
+              Intact EV
+            </FilterChip>
+          </div>
         </div>
       </div>
 

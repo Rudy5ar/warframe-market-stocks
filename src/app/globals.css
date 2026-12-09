@@ -1,28 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --void: #0f1115;
-  --rail: #14171d;
-  --void-raised: #181c24;
-  --void-panel: #1f242f;
-  --line: #282e3b;
-  --line-strong: #3a4356;
+  /* Orokin Vitruvian Basalt palette — obsidian graphite, porcelain ivory, brushed Prime gold */
+  --void: #111211;
+  --rail: #161716;
+  --void-raised: #1c1e1d;
+  --void-panel: #242725;
+  --void-inset: #0c0d0c;
+  --line: #2e3230;
+  --line-strong: #464b48;
 
-  --platinum: #f2efe9;
-  --platinum-dim: #a8b0be;
-  --platinum-faint: #788294;
+  /* Porcelain ink ramp — all >= 4.5:1 AA contrast on ground and raised surfaces */
+  --platinum: #f1ede4;
+  --platinum-dim: #b5b8b4;
+  --platinum-faint: #8f948e;
 
-  --gold: #ddb764;
-  --gold-dim: #8f7338;
-  --teal: #4fd19b;
-  --teal-dim: #21664a;
-  --amber: #e5a94c;
-  --amber-dim: #7c5a22;
-  --red: #e86f5c;
-  --red-dim: #7a342a;
+  /* Orokin Prime gold, Void verdigris, Amber relic, Kuva crimson */
+  --gold: #d2b068;
+  --gold-bright: #e6c882;
+  --gold-dim: #836c3b;
+  --teal: #54c4ba;
+  --teal-dim: #24645e;
+  --amber: #dfaa52;
+  --amber-dim: #795922;
+  --red: #e07268;
+  --red-dim: #7b3630;
 
   --background: var(--void);
   --foreground: var(--platinum);
+
+  /* Motion tokens */
+  --ease-orokin: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 240ms;
+  --dur-med: 420ms;
 }
 
 @theme inline {
@@ -30,6 +40,7 @@
   --color-rail: var(--rail);
   --color-void-raised: var(--void-raised);
   --color-void-panel: var(--void-panel);
+  --color-void-inset: var(--void-inset);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
@@ -38,6 +49,7 @@
   --color-platinum-faint: var(--platinum-faint);
 
   --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
   --color-gold-dim: var(--gold-dim);
   --color-teal: var(--teal);
   --color-teal-dim: var(--teal-dim);
@@ -49,45 +61,192 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-sora);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  --font-display: var(--font-chakra-petch), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 }
 
 @layer base {
   * {
     border-color: var(--line);
   }
+
+  html {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background-color: var(--void);
+    color: var(--platinum);
+    font-family: var(--font-sans);
+    caret-color: var(--gold);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: rgb(210 176 104 / 0.28);
+    color: var(--platinum);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  dialog::backdrop {
+    background: rgb(9 10 9 / 0.8);
+    backdrop-filter: blur(4px);
+  }
 }
 
-html {
-  color-scheme: dark;
-}
-
-body {
-  background-color: var(--void);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  caret-color: var(--gold);
-}
-
-::selection {
-  background: rgb(221 183 100 / 0.28);
+/* Named text styles snapped to the Tailwind type scale */
+.heading-1 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--platinum);
 }
 
-:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
+@media (min-width: 640px) {
+  .heading-1 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
 }
 
-a {
-  text-underline-offset: 3px;
+.heading-2 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--platinum);
 }
 
-dialog::backdrop {
-  background: rgb(8 10 14 / 0.78);
-  backdrop-filter: blur(4px);
+.title-1 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--platinum);
+}
+
+.body-1 {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--platinum-dim);
+}
+
+.label-1 {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--platinum-faint);
+}
+
+.caption-1 {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--platinum-faint);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Signature Warframe currency pips */
+.plat-pip {
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-left: 0.25rem;
+  transform: rotate(45deg);
+  border: 1.5px solid #e4e7ec;
+  background: rgb(228 231 236 / 0.16);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.ducat-pip {
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-left: 0.25rem;
+  border-radius: 1px;
+  background: var(--gold);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* Signature Orokin framed item slot */
+.orokin-slot {
+  box-shadow: inset 0 1px 0 rgb(241 237 228 / 0.07);
+}
+
+/* Deliberate motion primitives */
+.desk-interactive {
+  transition:
+    color var(--dur-fast) var(--ease-orokin),
+    background-color var(--dur-fast) var(--ease-orokin),
+    border-color var(--dur-fast) var(--ease-orokin),
+    opacity var(--dur-fast) var(--ease-orokin),
+    transform var(--dur-fast) var(--ease-orokin);
+}
+
+.desk-interactive:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.desk-row {
+  transition: background-color var(--dur-fast) var(--ease-orokin);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 60;
+  border-radius: 0.25rem;
+  border: 1px solid var(--gold);
+  background: var(--void-raised);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--platinum);
+}
+
+.skip-link:focus {
+  left: 1rem;
 }
 
 .scroll-thin {
@@ -99,21 +258,40 @@ dialog::backdrop {
   height: 6px;
   width: 6px;
 }
+
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .scroll-thin::-webkit-scrollbar-thumb {
   background: var(--line-strong);
   border-radius: 999px;
 }
 
-@layer utilities {
-  .font-display {
-    font-family: var(--font-display);
+@keyframes desk-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
   }
-  .font-mono-num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.desk-skeleton {
+  animation: desk-shimmer 1.6s var(--ease-orokin) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-interactive,
+  .desk-row {
+    transition: none;
+  }
+  .desk-interactive:active:not(:disabled) {
+    transform: none;
+  }
+  .desk-skeleton {
+    animation: none;
+    opacity: 0.65;
   }
 }

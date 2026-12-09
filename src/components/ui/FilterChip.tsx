@@ -13,9 +13,10 @@ export function FilterChip({
   return (
     <Link
       href={href}
-      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+      aria-current={active ? "true" : undefined}
+      className={`desk-interactive inline-flex min-h-9 items-center rounded border px-3 py-1 text-xs font-semibold ${
         active
-          ? "border-gold/45 bg-gold/15 text-gold"
+          ? "border-gold bg-void-panel text-gold"
           : "border-line bg-void-raised text-platinum-dim hover:border-line-strong hover:text-platinum"
       }`}
     >

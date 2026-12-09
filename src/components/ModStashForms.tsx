@@ -13,10 +13,10 @@ function AddSubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="flex items-center gap-1.5 rounded-sm border border-teal-dim bg-teal-dim/10 px-3 py-2 text-sm font-medium text-teal transition-colors hover:bg-teal-dim/20 disabled:opacity-50"
+      className="desk-interactive inline-flex h-10 items-center gap-1.5 rounded border border-gold bg-gold px-4 text-xs font-semibold text-void hover:bg-gold-bright disabled:opacity-50"
     >
-      <Plus size={14} />
-      {pending ? "Adding…" : "Add"}
+      <Plus size={14} strokeWidth={1.75} aria-hidden />
+      {pending ? "Adding…" : "Add mod"}
     </button>
   );
 }
@@ -51,7 +51,7 @@ export function AddModStashForm() {
           type="number"
           min={1}
           defaultValue={1}
-          className="w-20 rounded-sm border border-line bg-void-panel px-3 py-2 text-sm text-platinum"
+          className="desk-interactive font-mono-num h-10 w-20 rounded border border-line bg-void-inset px-3 text-sm text-platinum hover:border-line-strong focus:border-gold"
           aria-label="Quantity"
         />
         <AddSubmitButton />
@@ -77,18 +77,18 @@ export function BulkAddModStashForm() {
         }
         formRef.current?.reset();
       }}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-3"
     >
       <textarea
         name="bulk"
         rows={3}
         placeholder={"Paste names, one per line or comma-separated\ntransient_fortitude\nblind_rage"}
-        className="w-full rounded-sm border border-line bg-void-panel px-3 py-2 text-sm text-platinum placeholder:text-platinum-faint"
+        className="desk-interactive w-full rounded border border-line bg-void-inset px-3 py-2 text-sm text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-gold"
       />
       {error ? <p className="text-sm text-red">{error}</p> : null}
       <button
         type="submit"
-        className="self-start rounded-sm border border-line px-3 py-1.5 text-sm text-platinum-dim transition-colors hover:border-teal-dim hover:text-teal"
+        className="desk-interactive inline-flex h-9 self-start items-center rounded border border-line-strong bg-void-panel px-4 text-xs font-semibold text-platinum hover:border-gold hover:text-gold"
       >
         Bulk add
       </button>
@@ -103,9 +103,9 @@ function RemoveSubmitButton() {
       type="submit"
       disabled={pending}
       aria-label="Remove from stash"
-      className="rounded-sm border border-line p-1.5 text-platinum-faint transition-colors hover:border-red/50 hover:text-red disabled:opacity-50"
+      className="desk-interactive inline-flex h-8 w-8 items-center justify-center rounded border border-line text-platinum-faint hover:border-red/50 hover:text-red disabled:opacity-50"
     >
-      <X size={14} />
+      <X size={14} strokeWidth={1.75} aria-hidden />
     </button>
   );
 }

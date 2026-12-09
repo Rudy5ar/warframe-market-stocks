@@ -11,26 +11,26 @@ export function Sparkline({
   const min = Math.min(...nums);
   const max = Math.max(...nums);
   const span = max - min || 1;
-  const width = 112;
-  const height = 32;
-  const pad = 1.5;
+  const width = 120;
+  const height = 34;
+  const padX = 3;
+  const padY = 4;
 
-  const d = nums
-    .map((value, index) => {
-      const x = pad + (index / (nums.length - 1)) * (width - pad * 2);
-      const y = pad + (1 - (value - min) / span) * (height - pad * 2);
-      return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
-    })
+  const pts = nums.map((value, index) => {
+    const x = padX + (index / (nums.length - 1)) * (width - padX * 2);
+    const y = padY + (1 - (value - min) / span) * (height - padY * 2);
+    return { x, y };
+  });
+
+  const d = pts
+    .map((pt, index) => `${index === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
     .join(" ");
+  const last = pts[pts.length - 1];
 
   return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className={className}
-      aria-hidden
-      fill="none"
-    >
-      <path d={d} stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+    <svg viewBox={`0 0 ${width} ${height}`} className={className} aria-hidden fill="none">
+      <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx={last.x} cy={last.y} r="2.25" fill="currentColor" />
     </svg>
   );
 }

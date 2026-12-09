@@ -1,16 +1,21 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col gap-3 py-12">
-      <p className="text-[11px] font-medium tracking-[0.2em] text-teal uppercase">Missing</p>
-      <h1 className="font-display text-2xl font-bold text-platinum">Item not found</h1>
-      <p className="max-w-md text-sm text-platinum-faint">
-        Nothing in the catalog or watchlist matches that name. Search from the header or go back
-        home.
+    <div className="mx-auto flex max-w-lg flex-col items-start gap-4 rounded-lg border border-line bg-void-raised p-8">
+      <p className="label-1">404 · Not Found</p>
+      <h1 className="heading-1">Item not in the codex</h1>
+      <p className="body-1">
+        Nothing in the indexed Warframe.market catalog or your watchlist matches that slug. Search
+        from the command bar or return to the live desk.
       </p>
-      <Link href="/" className="w-fit text-sm text-teal hover:underline">
-        Back to today
+      <Link
+        href="/"
+        className="desk-interactive mt-2 inline-flex min-h-10 items-center gap-2 rounded border border-gold bg-void-panel px-4 text-xs font-semibold text-gold hover:bg-gold/15"
+      >
+        <ArrowLeft size={14} strokeWidth={1.75} aria-hidden />
+        Return to Workbench
       </Link>
     </div>
   );

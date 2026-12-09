@@ -38,7 +38,7 @@ export default async function SignupPage({
       {signupsOpen ? (
         <AuthForm mode="signup" next={next} />
       ) : (
-        <div className="flex flex-col gap-3 rounded-sm border border-line bg-void-raised p-4 text-sm text-platinum-dim">
+        <div className="body-1 flex flex-col gap-3 rounded-lg border border-line bg-void-raised p-6">
           <p>
             Public signups are disabled for now. You can still browse all shared market boards
             without an account, or sign in if you already have one.
@@ -46,16 +46,16 @@ export default async function SignupPage({
           <p>
             <Link
               href={`/login?next=${encodeURIComponent(next)}`}
-              className="text-teal hover:underline"
+              className="font-semibold text-gold hover:underline"
             >
               Sign in to an existing account
             </Link>
           </p>
         </div>
       )}
-      <p className="text-xs text-platinum-faint">
-        <Link href="/" className="text-teal hover:underline">
-          Back to home
+      <p className="caption-1">
+        <Link href="/" className="font-semibold text-gold hover:underline">
+          Return to Workbench
         </Link>
       </p>
     </div>
