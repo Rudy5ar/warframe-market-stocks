@@ -109,7 +109,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
       </Link>
 
       {/* Item Header */}
-      <section className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
+      <section className="flex flex-wrap items-start justify-between gap-4 pb-2">
         <div className="flex items-start gap-4">
           <ItemPreviewThumb
             urlName={item.urlName}
@@ -121,7 +121,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="heading-1">{item.itemName}</h1>
               {liveTop ? (
-                <span className="inline-flex items-center gap-1.5 rounded border border-teal/45 bg-teal/12 px-2.5 py-0.5 text-xs font-medium text-teal">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-teal">
                   <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
                   Live orders
                 </span>
@@ -160,7 +160,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
 
       {/* Summary Strip + Recent Price Curve */}
       <div className="grid gap-4 lg:grid-cols-[1fr_240px]">
-        <div className="grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-md border border-line bg-void-raised sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+        <div className="grid grid-cols-2 divide-x divide-y divide-line/40 overflow-hidden rounded-md bg-void-raised sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
           <div className="px-4 py-3.5">
             <div className="label-1 text-cyan">{liveTop ? "Live sell" : "Lowest sell"}</div>
             <div className="mt-1.5">
@@ -199,7 +199,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-2 rounded-md border border-line bg-void-raised px-4 py-3.5">
+        <div className="flex flex-col justify-between gap-2 rounded-md bg-void-raised px-4 py-3.5">
           <span className="label-1">Recent price curve</span>
           {sparkValues.filter((v) => v !== null).length >= 2 ? (
             <Sparkline values={sparkValues} className="h-10 w-full text-cyan" />
@@ -247,10 +247,8 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                     <td className="px-4 py-3 font-medium text-platinum">{order.user.ingameName}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium ${
-                          isIngame
-                            ? "border-teal/45 bg-teal/12 text-teal"
-                            : "border-cyan/40 bg-cyan/10 text-cyan"
+                        className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                          isIngame ? "text-teal" : "text-cyan"
                         }`}
                       >
                         <span

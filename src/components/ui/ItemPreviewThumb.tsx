@@ -83,7 +83,7 @@ export function ItemPreviewThumb({
         }}
         title={`Inspect ${itemName} card`}
         aria-label={`Inspect ${itemName} image and details`}
-        className="wf-frame desk-interactive group shrink-0 overflow-hidden rounded border border-line bg-void-inset hover:border-cyan/70 focus-visible:border-cyan"
+        className="desk-interactive group shrink-0 overflow-hidden rounded bg-void-inset hover:bg-void-panel"
         style={{ width: dim, height: dim }}
       >
         {thumbSrc ? (
@@ -113,9 +113,9 @@ export function ItemPreviewThumb({
           onClick={(event) => {
             if (event.target === dialogRef.current) setOpen(false);
           }}
-          className="m-auto w-[min(92vw,420px)] overflow-hidden rounded-md border border-line-strong bg-void-raised p-0 text-platinum shadow-2xl"
+          className="m-auto w-[min(92vw,420px)] overflow-hidden rounded-md bg-void-raised p-0 text-platinum shadow-2xl"
         >
-          <div className="flex items-start justify-between gap-3 border-b border-line bg-void-inset px-5 py-4">
+          <div className="flex items-start justify-between gap-3 bg-void-inset px-5 py-4">
             <div className="min-w-0">
               <h2 className="heading-2 truncate">{preview?.name ?? itemName}</h2>
               {preview?.tags && preview.tags.length > 0 ? (
@@ -131,14 +131,14 @@ export function ItemPreviewThumb({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close preview"
-              className="desk-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-line-strong text-platinum-dim hover:border-cyan/70 hover:text-cyan"
+              className="desk-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center rounded bg-void-raised text-platinum-dim hover:bg-void-panel hover:text-cyan"
             >
               <X size={16} strokeWidth={1.75} aria-hidden />
             </button>
           </div>
 
           <div className="flex flex-col items-center gap-4 px-5 py-5">
-            <div className="wf-frame flex min-h-[220px] w-full items-center justify-center rounded-md border border-line bg-void-inset p-4">
+            <div className="flex min-h-[220px] w-full items-center justify-center rounded-md bg-void-inset p-4">
               {displaySrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -158,7 +158,7 @@ export function ItemPreviewThumb({
                 <div className="desk-skeleton h-4 w-1/2 rounded bg-void-panel" />
               </div>
             ) : preview?.description ? (
-              <p className="body-1 w-full rounded border border-line bg-void-panel px-4 py-3">
+              <p className="body-1 w-full rounded bg-void-panel px-4 py-3">
                 {preview.description}
               </p>
             ) : null}
@@ -166,12 +166,12 @@ export function ItemPreviewThumb({
             {preview?.ducats || preview?.maxRank ? (
               <div className="flex w-full flex-wrap gap-2 text-xs">
                 {preview.ducats ? (
-                  <span className="inline-flex items-center rounded border border-gold/45 bg-gold/12 px-2.5 py-1 font-semibold text-gold">
+                  <span className="inline-flex items-center rounded bg-gold/10 px-2.5 py-1 font-medium text-gold">
                     <DucatValue value={preview.ducats} />
                   </span>
                 ) : null}
                 {preview.maxRank ? (
-                  <span className="font-mono-num rounded border border-line bg-void-panel px-2.5 py-1 text-platinum-dim">
+                  <span className="font-mono-num rounded bg-void-panel px-2.5 py-1 text-platinum-dim">
                     Max rank {preview.maxRank}
                   </span>
                 ) : null}
@@ -179,7 +179,7 @@ export function ItemPreviewThumb({
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-void-inset px-5 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-void-inset px-5 py-3 text-xs">
             <Link
               href={`/items/${urlName}`}
               onClick={() => setOpen(false)}
@@ -193,7 +193,7 @@ export function ItemPreviewThumb({
                   href={preview.wikiLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="desk-interactive inline-flex min-h-9 items-center gap-1 rounded border border-line-strong px-2.5 text-platinum-dim hover:border-cyan/70 hover:text-cyan"
+                  className="desk-interactive inline-flex min-h-9 items-center gap-1 rounded bg-void-raised px-2.5 text-platinum-dim hover:bg-void-panel hover:text-cyan"
                 >
                   <BookOpen size={13} strokeWidth={1.75} aria-hidden />
                   Wiki
@@ -203,7 +203,7 @@ export function ItemPreviewThumb({
                 href={wfmItemUrl(urlName)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="desk-interactive inline-flex min-h-9 items-center gap-1 rounded border border-line-strong px-2.5 text-platinum-dim hover:border-cyan/70 hover:text-cyan"
+                className="desk-interactive inline-flex min-h-9 items-center gap-1 rounded bg-void-raised px-2.5 text-platinum-dim hover:bg-void-panel hover:text-cyan"
               >
                 WFM
                 <ExternalLink size={13} strokeWidth={1.75} aria-hidden />

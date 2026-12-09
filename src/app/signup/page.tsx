@@ -38,7 +38,7 @@ export default async function SignupPage({
       {signupsOpen ? (
         <AuthForm mode="signup" next={next} />
       ) : (
-        <div className="body-1 flex flex-col gap-3 rounded-md border border-line bg-void-raised p-6">
+        <div className="body-1 flex flex-col gap-3 rounded-md bg-void-raised p-6">
           <p>
             Public signups are disabled for now. You can still browse all shared market boards
             without an account, or sign in if you already have one.

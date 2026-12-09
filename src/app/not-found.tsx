@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-start gap-4 rounded-md border border-line-strong bg-void-raised p-8">
+    <div className="mx-auto flex max-w-lg flex-col items-start gap-4 rounded-md bg-void-raised p-8">
       <p className="label-1 text-cyan">404 · Not found</p>
       <h1 className="heading-1">Item not found</h1>
       <p className="body-1">

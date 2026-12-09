@@ -15,27 +15,29 @@ const LABELS: Record<string, string> = {
 
 export function RecBadge({ recommendation }: { recommendation: string | null | undefined }) {
   if (!recommendation || recommendation === "unknown") {
-    return (
-      <span className="inline-block rounded border border-line px-2 py-0.5 text-xs text-platinum-faint">
-        —
-      </span>
-    );
+    return <span className="text-xs text-platinum-faint">—</span>;
   }
 
   const key = recommendation.toLowerCase();
   const label = LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
-  const tone = GOOD_BUY.has(key)
-    ? "border-teal/50 bg-teal/12 text-teal"
+  const dot = GOOD_BUY.has(key)
+    ? "bg-teal"
     : GOOD_SELL.has(key)
-      ? "border-gold/50 bg-gold/12 text-gold"
+      ? "bg-gold"
       : WARN.has(key)
-        ? "border-red/50 bg-red/12 text-red"
-        : "border-line-strong bg-void-panel text-platinum-dim";
+        ? "bg-red"
+        : "bg-platinum-faint";
+  const tone = GOOD_BUY.has(key)
+    ? "text-teal"
+    : GOOD_SELL.has(key)
+      ? "text-gold"
+      : WARN.has(key)
+        ? "text-red"
+        : "text-platinum-dim";
 
   return (
-    <span
-      className={`inline-block rounded border px-2 py-0.5 text-xs font-medium ${tone}`}
-    >
+    <span className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${tone}`}>
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
       {label}
     </span>
   );

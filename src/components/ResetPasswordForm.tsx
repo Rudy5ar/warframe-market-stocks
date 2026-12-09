@@ -7,16 +7,13 @@ import { updatePassword, type AuthFormState } from "@/lib/auth/actions";
 const INITIAL: AuthFormState = { error: null, message: null };
 
 const fieldClass =
-  "desk-interactive h-10 w-full rounded border border-line-strong bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan";
+  "desk-interactive h-10 w-full rounded bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:bg-void-panel/70 focus:bg-void-panel";
 
 export function ResetPasswordForm() {
   const [state, formAction, pending] = useActionState(updatePassword, INITIAL);
 
   return (
-    <form
-      action={formAction}
-      className="flex flex-col gap-4 rounded-md border border-line bg-void-raised p-6"
-    >
+    <form action={formAction} className="flex flex-col gap-4 rounded-md bg-void-raised p-6">
         <label className="flex flex-col gap-1.5 text-sm font-medium text-platinum-dim">
           New password
           <input

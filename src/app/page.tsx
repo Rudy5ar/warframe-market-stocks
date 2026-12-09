@@ -20,17 +20,16 @@ function dealTone(deal: DealRow) {
   const badgeText =
     deal.diffPct !== null
       ? isSpike
-        ? `Sell +${deal.diffPct}%`
-        : `Cheap ${deal.diffPct}%`
+        ? `+${deal.diffPct}%`
+        : `${deal.diffPct}%`
       : isSpike
         ? "Sell high"
-        : "Grab cheap";
-  const badgeClass = isSpike
-    ? "border-red/40 bg-red/12 text-red"
-    : "border-teal/40 bg-teal/12 text-teal";
+        : "Cheap";
+  const badgeClass = isSpike ? "text-red" : "text-teal";
+  const dotClass = isSpike ? "bg-red" : "bg-teal";
   const sparkClass = isSpike ? "text-red" : "text-teal";
   const priceClass = isSpike ? "text-gold" : "text-platinum";
-  return { isSpike, badgeText, badgeClass, sparkClass, priceClass };
+  return { isSpike, badgeText, badgeClass, dotClass, sparkClass, priceClass };
 }
 
 export default async function HomePage() {
@@ -39,7 +38,7 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col gap-6">
       {/* Page Header + Compact Market Summary */}
-      <section className="flex flex-col justify-between gap-4 border-b border-line pb-5 lg:flex-row lg:items-end">
+      <section className="flex flex-col justify-between gap-4 pb-1 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
           <h1 className="heading-1">Market desk</h1>
           <p className="body-1 mt-1.5">
@@ -50,19 +49,19 @@ export default async function HomePage() {
 
         <Link
           href="/flips"
-          className="desk-interactive group inline-flex shrink-0 flex-wrap items-center gap-4 rounded-md border border-line bg-void-raised px-4 py-2.5 hover:border-cyan/60"
+          className="desk-interactive group inline-flex shrink-0 flex-wrap items-center gap-4 rounded-md bg-void-raised px-4 py-2.5 hover:bg-void-panel"
         >
           <span className="inline-flex items-center gap-2 text-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
             <span className="text-platinum-faint">Live</span>
             <span className="font-mono-num font-semibold text-teal">{briefing.liveCount}</span>
           </span>
-          <span className="h-4 w-px bg-line" aria-hidden />
+          <span className="h-3.5 w-px bg-line/70" aria-hidden />
           <span className="inline-flex items-center gap-2 text-xs">
             <span className="text-platinum-faint">Cheap</span>
             <span className="font-mono-num font-semibold text-cyan">{briefing.cheapCount}</span>
           </span>
-          <span className="h-4 w-px bg-line" aria-hidden />
+          <span className="h-3.5 w-px bg-line/70" aria-hidden />
           <span className="inline-flex items-center gap-2 text-xs">
             <span className="text-platinum-faint">Spiking</span>
             <span className="font-mono-num font-semibold text-red">{briefing.spikeCount}</span>
@@ -79,14 +78,14 @@ export default async function HomePage() {
       {/* Split-Screen Second-Monitor Layout: Live Deals (Left) + Farming Boards (Right) */}
       <div className="grid items-start gap-6 xl:grid-cols-[400px_1fr]">
         <section aria-label="Live deals" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between border-b border-line pb-2.5">
+          <div className="flex items-center justify-between pb-1">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-cyan" aria-hidden />
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden />
               <h2 className="heading-2">Live deals</h2>
             </div>
             <Link
               href="/flips"
-              className="desk-interactive inline-flex items-center gap-1 text-xs font-semibold text-cyan hover:text-cyan-bright"
+              className="desk-interactive inline-flex items-center gap-1 text-xs font-medium text-cyan hover:text-cyan-bright"
             >
               All deals
               <ArrowRight size={13} strokeWidth={1.75} aria-hidden />
@@ -104,14 +103,13 @@ export default async function HomePage() {
           ) : (
             <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-1">
               {briefing.spotlightDeals.map((deal, index) => {
-                const { isSpike, badgeText, badgeClass, sparkClass, priceClass } = dealTone(deal);
+                const { isSpike, badgeText, badgeClass, dotClass, sparkClass, priceClass } =
+                  dealTone(deal);
                 const isLead = index === 0;
                 return (
                   <article
                     key={deal.urlName}
-                    className={`flex h-full flex-col justify-between gap-4 rounded-md border bg-void-raised p-4 ${
-                      isLead ? "border-cyan/45" : "border-line"
-                    }`}
+                    className="flex h-full flex-col justify-between gap-4 rounded-md bg-void-raised p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-start gap-3">
@@ -139,13 +137,14 @@ export default async function HomePage() {
                       </div>
 
                       <span
-                        className={`font-mono-num shrink-0 rounded border px-2 py-0.5 text-xs font-semibold ${badgeClass}`}
+                        className={`font-mono-num inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${badgeClass}`}
                       >
+                        <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} aria-hidden />
                         {badgeText}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 rounded border border-line bg-void-inset px-3 py-2.5">
+                    <div className="flex items-center justify-between gap-3 rounded bg-void-inset px-3 py-2.5">
                       <PlatValue
                         value={deal.lowestSell}
                         className={`text-2xl font-bold ${priceClass}`}

@@ -55,7 +55,7 @@ export function CatalogSyncButton({
     return (
       <div className="flex items-center gap-2" role="status" aria-label={`Syncing ${label}: ${pct}%`}>
         <RefreshCw size={13} strokeWidth={1.75} className="animate-spin text-cyan" aria-hidden />
-        <div className="h-1.5 w-24 overflow-hidden rounded-full border border-line bg-void-inset">
+        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-void-inset">
           <div className="h-full bg-cyan" style={{ width: `${pct}%` }} />
         </div>
         <span className="font-mono-num text-xs font-semibold text-cyan">{pct}%</span>
@@ -74,7 +74,7 @@ export function CatalogSyncButton({
         type="button"
         onClick={handleSync}
         disabled={urlNames.length === 0}
-        className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded border border-line-strong bg-void-raised px-3 py-1.5 text-xs font-medium text-platinum-dim hover:border-cyan/70 hover:text-cyan disabled:opacity-50"
+        className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded bg-void-raised px-3 py-1.5 text-xs font-medium text-platinum-dim hover:bg-void-panel hover:text-cyan disabled:opacity-50"
       >
         <RefreshCw size={13} strokeWidth={1.75} aria-hidden />
         Sync {label} ({urlNames.length})

@@ -1,9 +1,9 @@
 import type { ScanStatus } from "@/lib/supabase/database.types";
 
 const STATUS_STYLES: Record<ScanStatus, string> = {
-  idle: "border-line-strong bg-void-panel text-platinum-dim",
-  running: "border-teal/45 bg-teal/12 text-teal",
-  error: "border-red/45 bg-red/12 text-red",
+  idle: "text-platinum-dim",
+  running: "text-teal",
+  error: "text-red",
 };
 
 const DOT_STYLES: Record<ScanStatus, string> = {
@@ -30,9 +30,9 @@ export function ScanStatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-semibold capitalize ${STATUS_STYLES[status]}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-medium capitalize ${STATUS_STYLES[status]}`}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
+      <span className={`h-1.5 w-1.5 rounded-full ${DOT_STYLES[status]}`} aria-hidden />
       {status}
     </span>
   );

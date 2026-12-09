@@ -60,7 +60,7 @@ function RemoveSubmitButton() {
       type="submit"
       disabled={pending}
       aria-label="Remove from watchlist"
-      className="desk-interactive inline-flex h-8 w-8 items-center justify-center rounded border border-line-strong text-platinum-faint hover:border-red hover:text-red disabled:opacity-50"
+      className="desk-interactive inline-flex h-8 w-8 items-center justify-center rounded bg-void-inset text-platinum-faint hover:bg-red/15 hover:text-red disabled:opacity-50"
     >
       <X size={14} strokeWidth={1.75} aria-hidden />
     </button>
@@ -85,7 +85,7 @@ function ToggleSubmitButton({ isWatchlisted }: { isWatchlisted: boolean }) {
       className={`desk-interactive inline-flex min-h-10 items-center gap-1.5 rounded px-4 text-xs font-semibold disabled:opacity-50 ${
         isWatchlisted
           ? "bg-cyan text-void hover:bg-cyan-bright"
-          : "border border-line-strong bg-void-raised text-platinum-dim hover:border-cyan/70 hover:text-cyan"
+          : "bg-void-raised text-platinum-dim hover:bg-void-panel hover:text-cyan"
       }`}
     >
       <Star

@@ -3,7 +3,7 @@ import { LogIn } from "lucide-react";
 
 export function SignInHint({ next, children }: { next: string; children: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-line bg-void-raised px-6 py-5">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-md bg-void-raised px-6 py-5">
       <p className="body-1">Sign in {children}</p>
       <Link
         href={`/login?next=${encodeURIComponent(next)}`}

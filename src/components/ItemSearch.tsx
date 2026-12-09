@@ -76,11 +76,11 @@ export function ItemSearch() {
           onFocus={() => hits.length > 0 && setOpen(true)}
           placeholder="Search items…"
           autoComplete="off"
-          className="desk-interactive h-9 w-full rounded border border-line bg-void-inset pr-3 pl-9 text-sm text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-cyan"
+          className="desk-interactive h-9 w-full rounded bg-void-inset pr-3 pl-9 text-sm text-platinum placeholder:text-platinum-faint hover:bg-void-panel/80 focus:bg-void-panel"
         />
       </form>
       {open && hits.length > 0 ? (
-        <ul className="scroll-thin absolute right-0 z-40 mt-2 max-h-72 w-full min-w-[260px] overflow-auto rounded-md border border-line-strong bg-void-raised p-1 shadow-2xl">
+        <ul className="scroll-thin absolute right-0 z-40 mt-2 max-h-72 w-full min-w-[260px] overflow-auto rounded-md bg-void-raised p-1 shadow-2xl">
           {hits.map((hit) => (
             <li key={hit.urlName}>
               <button

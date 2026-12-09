@@ -1,33 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  /* Warframe Star-Chart Dusk palette — deep midnight navy, brushed steel, calm cerulean */
-  --void: #0a0f18;
-  --rail: #0e1522;
-  --void-raised: #131c2c;
-  --void-panel: #1a2538;
-  --void-inset: #080c14;
-  --line: #233148;
-  --line-strong: #334663;
+  /* Warframe Dusk tonal surface ramp — layered depth without box outlines */
+  --void: #0a0e16;
+  --rail: #0f1521;
+  --void-raised: #141c2b;
+  --void-panel: #1d273b;
+  --void-inset: #0c111b;
+  --line: #1f2b3f;
+  --line-strong: #2d3e58;
 
   /* Cool titanium-white ink ramp — all >= 4.5:1 AA contrast on ground and raised surfaces */
   --platinum: #e9eff7;
   --platinum-dim: #a8b7cc;
   --platinum-faint: #8195b0;
 
-  /* Starlight Cerulean (primary accent), Orokin Gold (Prime/Ducats), Void Jade, Kuva Crimson */
+  /* Starlight Cerulean (primary accent), Orokin Gold (Prime/Ducats), Lean Sage-Jade, Lean Crimson */
   --cyan: #5bb3d6;
   --cyan-bright: #7bc7e4;
   --cyan-dim: #28586e;
-  --gold: #d9bb6c;
-  --gold-bright: #e8cf8c;
-  --gold-dim: #786634;
-  --teal: #4bc898;
-  --teal-dim: #1f5f49;
-  --amber: #e2ad5a;
-  --amber-dim: #775926;
-  --red: #e67676;
-  --red-dim: #79353a;
+  --gold: #d4b86a;
+  --gold-bright: #e6cc86;
+  --gold-dim: #736132;
+  --teal: #63b995;
+  --teal-dim: #255444;
+  --amber: #d9a75c;
+  --amber-dim: #6e5328;
+  --red: #d47479;
+  --red-dim: #663438;
 
   --background: var(--void);
   --foreground: var(--platinum);
@@ -67,8 +67,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-ibm-plex-sans), system-ui, sans-serif;
+  --font-display: var(--font-barlow), system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 }
 
@@ -126,8 +126,8 @@
   font-family: var(--font-display);
   font-size: 1.5rem;
   line-height: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--platinum);
 }
 
@@ -143,7 +143,7 @@
   font-size: 1.125rem;
   line-height: 1.75rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.005em;
   color: var(--platinum);
 }
 
@@ -189,11 +189,6 @@
   font-feature-settings: "tnum" 1;
 }
 
-/* Subtle metallic inner edge on item portrait frames */
-.wf-frame {
-  box-shadow: inset 0 1px 0 rgb(233 239 247 / 0.07);
-}
-
 /* Deliberate motion primitives */
 .desk-interactive {
   transition:
@@ -218,12 +213,11 @@
   top: 0.5rem;
   z-index: 60;
   border-radius: 0.25rem;
-  border: 1px solid var(--cyan);
-  background: var(--void-raised);
+  background: var(--cyan);
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--platinum);
+  color: var(--void);
 }
 
 .skip-link:focus {

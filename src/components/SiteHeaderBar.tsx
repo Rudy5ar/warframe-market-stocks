@@ -80,9 +80,9 @@ export function SiteHeaderBar({
   const statusActive = isRouteActive(pathname, "/status");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-rail">
+    <header className="sticky top-0 z-30 bg-rail">
       {/* Tier 1: Quiet Status & Account Strip */}
-      <div className="hidden border-b border-line/80 bg-void-inset sm:block">
+      <div className="hidden bg-void-inset sm:block">
         <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <span className="caption-1 font-medium text-platinum-dim">Warframe.market · PC</span>
@@ -153,10 +153,10 @@ export function SiteHeaderBar({
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`desk-interactive inline-flex h-9 items-center rounded border px-3 text-sm font-medium ${
+                  className={`desk-interactive inline-flex h-9 items-center rounded px-3 text-sm font-medium ${
                     active
-                      ? "border-cyan/45 bg-void-panel text-cyan"
-                      : "border-transparent text-platinum-dim hover:bg-void-raised hover:text-platinum"
+                      ? "bg-void-panel text-cyan"
+                      : "text-platinum-dim hover:bg-void-raised hover:text-platinum"
                   }`}
                 >
                   {link.label}
@@ -173,7 +173,7 @@ export function SiteHeaderBar({
 
           <button
             type="button"
-            className="desk-interactive inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-line bg-void-raised text-platinum-dim hover:border-line-strong hover:text-platinum xl:hidden"
+            className="desk-interactive inline-flex h-11 w-11 shrink-0 items-center justify-center rounded bg-void-raised text-platinum-dim hover:bg-void-panel hover:text-platinum xl:hidden"
             aria-expanded={open}
             aria-label={open ? "Close navigation" : "Open navigation"}
             onClick={() => setOpen((value) => !value)}
@@ -190,7 +190,7 @@ export function SiteHeaderBar({
       {open ? (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-line bg-void-inset px-4 py-4 sm:px-6 xl:hidden"
+          className="bg-void-inset px-4 py-4 sm:px-6 xl:hidden"
         >
           <div className="mx-auto grid max-w-[1440px] gap-4 sm:grid-cols-3">
             {DRAWER_GROUPS.map((group) => (
@@ -205,10 +205,10 @@ export function SiteHeaderBar({
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setOpen(false)}
-                      className={`desk-interactive flex min-h-11 items-center gap-2.5 rounded border px-3 py-2 text-sm font-medium ${
+                      className={`desk-interactive flex min-h-11 items-center gap-2.5 rounded px-3 py-2 text-sm font-medium ${
                         active
-                          ? "border-cyan/45 bg-void-panel text-cyan"
-                          : "border-transparent text-platinum-dim hover:bg-void-raised hover:text-platinum"
+                          ? "bg-void-panel text-cyan"
+                          : "text-platinum-dim hover:bg-void-raised hover:text-platinum"
                       }`}
                     >
                       <Icon
@@ -225,7 +225,7 @@ export function SiteHeaderBar({
             ))}
           </div>
 
-          <div className="mx-auto mt-4 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-line pt-4 sm:hidden">
+          <div className="mx-auto mt-4 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-line/50 pt-4 sm:hidden">
             <Link
               href="/status"
               onClick={() => setOpen(false)}
@@ -239,7 +239,7 @@ export function SiteHeaderBar({
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="desk-interactive inline-flex min-h-11 items-center gap-1.5 rounded border border-line bg-void-raised px-3 text-xs font-medium text-platinum-dim hover:border-line-strong hover:text-platinum"
+                  className="desk-interactive inline-flex min-h-11 items-center gap-1.5 rounded bg-void-raised px-3 text-xs font-medium text-platinum-dim hover:bg-void-panel hover:text-platinum"
                 >
                   <LogOut size={14} strokeWidth={1.75} aria-hidden />
                   Sign out
@@ -249,7 +249,7 @@ export function SiteHeaderBar({
               <Link
                 href={loginHref}
                 onClick={() => setOpen(false)}
-                className="desk-interactive inline-flex min-h-11 items-center gap-1.5 rounded border border-cyan/50 bg-cyan/15 px-4 text-xs font-semibold text-cyan hover:bg-cyan/25"
+                className="desk-interactive inline-flex min-h-11 items-center gap-1.5 rounded bg-cyan/15 px-4 text-xs font-semibold text-cyan hover:bg-cyan/25"
               >
                 <LogIn size={14} strokeWidth={1.75} aria-hidden />
                 Sign in

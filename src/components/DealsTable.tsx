@@ -86,7 +86,7 @@ export function DealsTable({ rows, mode }: { rows: DealRow[]; mode: DealMode }) 
                       className="text-platinum-dim"
                     />
                   </td>
-                  <td className={`font-mono-num px-4 py-3 text-right font-semibold ${diffColor}`}>
+                  <td className={`font-mono-num px-4 py-3 text-right font-medium ${diffColor}`}>
                     {row.diffPct !== null && row.diffPlat !== null
                       ? `${row.diffPct > 0 ? "+" : ""}${row.diffPct}% (${row.diffPlat > 0 ? "+" : ""}${row.diffPlat}p)`
                       : "—"}

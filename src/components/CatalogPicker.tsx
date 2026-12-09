@@ -65,12 +65,12 @@ export function CatalogPicker({
         autoComplete="off"
         aria-autocomplete="list"
         aria-controls={listId}
-        className="desk-interactive h-10 w-full rounded border border-line-strong bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan"
+        className="desk-interactive h-10 w-full rounded bg-void-inset px-3 text-sm text-platinum placeholder:text-platinum-faint hover:bg-void-panel/70 focus:bg-void-panel"
       />
       {open && hits.length > 0 ? (
         <ul
           id={listId}
-          className="scroll-thin absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border border-line-strong bg-void-raised p-1 shadow-2xl"
+          className="scroll-thin absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md bg-void-raised p-1 shadow-2xl"
         >
           {hits.map((hit) => (
             <li key={hit.urlName}>

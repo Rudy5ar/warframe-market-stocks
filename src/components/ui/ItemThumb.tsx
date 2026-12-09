@@ -13,7 +13,7 @@ export function ItemThumb({
   if (!src) {
     return (
       <span
-        className="wf-frame shrink-0 rounded border border-line bg-void-inset"
+        className="shrink-0 rounded bg-void-inset"
         style={{ width: dim, height: dim }}
         aria-hidden
       />
@@ -27,7 +27,7 @@ export function ItemThumb({
       alt=""
       width={size}
       height={size}
-      className="wf-frame shrink-0 rounded border border-line bg-void-inset object-contain p-0.5"
+      className="shrink-0 rounded bg-void-inset object-contain p-0.5"
       style={{ width: dim, height: dim }}
     />
   );

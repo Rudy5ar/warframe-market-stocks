@@ -51,7 +51,7 @@ export function AddModStashForm() {
           type="number"
           min={1}
           defaultValue={1}
-          className="desk-interactive font-mono-num h-10 w-20 rounded border border-line-strong bg-void-inset px-3 text-sm text-platinum hover:border-cyan/60 focus:border-cyan"
+          className="desk-interactive font-mono-num h-10 w-20 rounded bg-void-inset px-3 text-sm text-platinum hover:bg-void-panel/70 focus:bg-void-panel"
           aria-label="Quantity"
         />
         <AddSubmitButton />
@@ -83,12 +83,12 @@ export function BulkAddModStashForm() {
         name="bulk"
         rows={3}
         placeholder={"Paste names, one per line or comma-separated\ntransient_fortitude\nblind_rage"}
-        className="desk-interactive w-full rounded border border-line-strong bg-void-inset px-3 py-2 text-sm text-platinum placeholder:text-platinum-faint hover:border-cyan/60 focus:border-cyan"
+        className="desk-interactive w-full rounded bg-void-inset px-3 py-2 text-sm text-platinum placeholder:text-platinum-faint hover:bg-void-panel/70 focus:bg-void-panel"
       />
       {error ? <p className="text-sm text-red">{error}</p> : null}
       <button
         type="submit"
-        className="desk-interactive inline-flex h-9 self-start items-center rounded border border-line-strong bg-void-panel px-4 text-xs font-medium text-platinum hover:border-cyan/70 hover:text-cyan"
+        className="desk-interactive inline-flex h-9 self-start items-center rounded bg-void-panel px-4 text-xs font-medium text-platinum hover:bg-cyan/15 hover:text-cyan"
       >
         Bulk add
       </button>
@@ -103,7 +103,7 @@ function RemoveSubmitButton() {
       type="submit"
       disabled={pending}
       aria-label="Remove from stash"
-      className="desk-interactive inline-flex h-8 w-8 items-center justify-center rounded border border-line-strong text-platinum-faint hover:border-red hover:text-red disabled:opacity-50"
+      className="desk-interactive inline-flex h-8 w-8 items-center justify-center rounded bg-void-inset text-platinum-faint hover:bg-red/15 hover:text-red disabled:opacity-50"
     >
       <X size={14} strokeWidth={1.75} aria-hidden />
     </button>
