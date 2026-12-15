@@ -24,12 +24,27 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://warframe-market-stocks.vercel.app"),
   title: {
-    default: "Tenno Desk — Warframe Market Companion",
-    template: "%s — Tenno Desk",
+    default: "Tenno Desk | Warframe Market Companion",
+    template: "%s | Tenno Desk",
   },
   description:
     "Second-monitor Warframe.market PC companion: live in-game listings with 1-click whispers, Syndicate 25k standing cash-ins, Baro Ducats per plat, Relics EV, and Mod Stash.",
+  openGraph: {
+    title: "Tenno Desk | Warframe Market Companion",
+    description:
+      "Live Warframe.market PC deals with 1-click whispers, Syndicate standing cash-ins, Baro Ducats per plat, Relics EV, and Mod Stash.",
+    url: "https://warframe-market-stocks.vercel.app",
+    siteName: "Tenno Desk",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tenno Desk | Warframe Market Companion",
+    description:
+      "Live Warframe.market PC deals with 1-click whispers, Syndicate standing cash-ins, Baro Ducats per plat, Relics EV, and Mod Stash.",
+  },
 };
 
 export default function RootLayout({

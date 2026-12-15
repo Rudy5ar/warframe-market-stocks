@@ -80,9 +80,9 @@ export function SiteHeaderBar({
   const statusActive = isRouteActive(pathname, "/status");
 
   return (
-    <header className="sticky top-0 z-30 bg-rail">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-rail">
       {/* Tier 1: Quiet Status & Account Strip */}
-      <div className="hidden bg-void-inset sm:block">
+      <div className="hidden border-b border-line/50 bg-void-inset sm:block">
         <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <span className="caption-1 font-medium text-platinum-dim">Warframe.market · PC</span>

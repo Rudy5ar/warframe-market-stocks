@@ -96,10 +96,7 @@ export function DealsTable({ rows, mode }: { rows: DealRow[]; mode: DealMode }) 
                   </td>
                   <td className="px-4 py-3">
                     {isLiveMode && row.sellerName ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-platinum-dim">
-                        <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
-                        {row.sellerName}
-                      </span>
+                      <span className="text-xs text-platinum-dim">{row.sellerName}</span>
                     ) : (
                       <RecBadge recommendation={row.call} />
                     )}

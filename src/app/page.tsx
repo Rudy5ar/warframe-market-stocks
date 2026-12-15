@@ -26,10 +26,9 @@ function dealTone(deal: DealRow) {
         ? "Sell high"
         : "Cheap";
   const badgeClass = isSpike ? "text-red" : "text-teal";
-  const dotClass = isSpike ? "bg-red" : "bg-teal";
   const sparkClass = isSpike ? "text-red" : "text-teal";
   const priceClass = isSpike ? "text-gold" : "text-platinum";
-  return { isSpike, badgeText, badgeClass, dotClass, sparkClass, priceClass };
+  return { isSpike, badgeText, badgeClass, sparkClass, priceClass };
 }
 
 export default async function HomePage() {
@@ -49,10 +48,9 @@ export default async function HomePage() {
 
         <Link
           href="/flips"
-          className="desk-interactive group inline-flex shrink-0 flex-wrap items-center gap-4 rounded-md bg-void-raised px-4 py-2.5 hover:bg-void-panel"
+          className="desk-interactive group inline-flex shrink-0 flex-wrap items-center gap-4 border-y border-line/70 py-2.5 hover:border-line-strong"
         >
           <span className="inline-flex items-center gap-2 text-xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
             <span className="text-platinum-faint">Live</span>
             <span className="font-mono-num font-semibold text-teal">{briefing.liveCount}</span>
           </span>
@@ -79,10 +77,7 @@ export default async function HomePage() {
       <div className="grid items-start gap-6 xl:grid-cols-[400px_1fr]">
         <section aria-label="Live deals" className="flex flex-col gap-3">
           <div className="flex items-center justify-between pb-1">
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden />
-              <h2 className="heading-2">Live deals</h2>
-            </div>
+            <h2 className="heading-2">Live deals</h2>
             <Link
               href="/flips"
               className="desk-interactive inline-flex items-center gap-1 text-xs font-medium text-cyan hover:text-cyan-bright"
@@ -101,15 +96,14 @@ export default async function HomePage() {
               to view all cached bargains and ask spreads.
             </EmptyState>
           ) : (
-            <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-1">
+            <div className="grid divide-y divide-line/60 overflow-hidden rounded border border-line/70 bg-void-raised md:grid-cols-3 md:divide-x md:divide-y-0 xl:grid-cols-1 xl:divide-x-0 xl:divide-y">
               {briefing.spotlightDeals.map((deal, index) => {
-                const { isSpike, badgeText, badgeClass, dotClass, sparkClass, priceClass } =
-                  dealTone(deal);
+                const { isSpike, badgeText, badgeClass, sparkClass, priceClass } = dealTone(deal);
                 const isLead = index === 0;
                 return (
                   <article
                     key={deal.urlName}
-                    className="flex h-full flex-col justify-between gap-4 rounded-md bg-void-raised p-4"
+                    className="flex h-full flex-col justify-between gap-3.5 p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-start gap-3">
@@ -137,14 +131,13 @@ export default async function HomePage() {
                       </div>
 
                       <span
-                        className={`font-mono-num inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${badgeClass}`}
+                        className={`font-mono-num shrink-0 text-xs font-semibold ${badgeClass}`}
                       >
-                        <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} aria-hidden />
                         {badgeText}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 rounded bg-void-inset px-3 py-2.5">
+                    <div className="flex items-center justify-between gap-3 border-y border-line/45 py-2.5">
                       <PlatValue
                         value={deal.lowestSell}
                         className={`text-2xl font-bold ${priceClass}`}

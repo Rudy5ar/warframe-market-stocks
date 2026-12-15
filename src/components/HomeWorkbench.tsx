@@ -101,8 +101,8 @@ export function HomeWorkbench({
   })();
 
   return (
-    <section className="overflow-hidden rounded-md bg-void-raised">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-rail px-4 py-2.5 sm:px-5">
+    <section className="overflow-hidden rounded border border-line/70 bg-void-raised">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/60 bg-rail px-4 py-2.5 sm:px-5">
         <div
           className="flex flex-wrap items-center gap-1.5"
           role="tablist"
@@ -140,7 +140,7 @@ export function HomeWorkbench({
 
       {tab === "syndicates" ? (
         <div className="flex flex-col">
-          <div className="flex flex-wrap items-center gap-1.5 bg-void-inset/70 px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center gap-1.5 border-b border-line/50 bg-void-inset/50 px-4 py-2.5 sm:px-5">
             <button
               type="button"
               onClick={() => setSelectedSyn("all")}
@@ -191,7 +191,7 @@ export function HomeWorkbench({
                   <div className="flex shrink-0 items-center gap-2">
                     <PlatValue
                       value={mod.lowestSell}
-                      className="rounded bg-void-panel px-2 py-1 text-xs font-semibold text-platinum"
+                      className="text-sm font-semibold text-platinum"
                     />
                     <WfmLink urlName={mod.urlName} itemName={mod.itemName} />
                   </div>
@@ -326,7 +326,7 @@ export function HomeWorkbench({
                       {relic.pricedDrops}/{relic.totalDrops} drops priced
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded bg-gold/10 px-2.5 py-1 text-sm font-semibold text-gold">
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-gold">
                     <PlatValue value={relic.radiantEv} />
                     <span className="text-xs font-medium text-gold/80">EV</span>
                   </span>

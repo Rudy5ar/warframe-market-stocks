@@ -6,12 +6,6 @@ const STATUS_STYLES: Record<ScanStatus, string> = {
   error: "text-red",
 };
 
-const DOT_STYLES: Record<ScanStatus, string> = {
-  idle: "bg-cyan",
-  running: "bg-teal",
-  error: "bg-red",
-};
-
 export function ScanStatusBadge({
   status,
   compact = false,
@@ -21,18 +15,14 @@ export function ScanStatusBadge({
 }) {
   if (compact) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium capitalize">
-        <span className={`h-1.5 w-1.5 rounded-full ${DOT_STYLES[status]}`} aria-hidden />
-        <span>{status}</span>
+      <span className={`text-xs font-medium capitalize ${STATUS_STYLES[status]}`}>
+        {status}
       </span>
     );
   }
 
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 text-xs font-medium capitalize ${STATUS_STYLES[status]}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${DOT_STYLES[status]}`} aria-hidden />
+    <span className={`text-xs font-medium capitalize ${STATUS_STYLES[status]}`}>
       {status}
     </span>
   );

@@ -59,7 +59,7 @@ export default async function RelicsPage({
         actions={canSync ? <CatalogSyncButton label="parts" urlNames={syncUrls} /> : undefined}
       />
 
-      <div className="flex flex-col gap-3 rounded-md bg-void-raised p-4">
+      <div className="flex flex-col gap-3 border-y border-line/70 py-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="label-1 w-12">Era</span>
           <FilterChip href={filterHref({ era: "all", vaulted, sort })} active={era === "all"}>

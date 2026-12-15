@@ -39,7 +39,7 @@ export default async function ModsPage() {
         </div>
         {user ? (
           <>
-            <div className="flex flex-col gap-4 rounded-md bg-void-raised p-4">
+            <div className="flex flex-col gap-4 rounded border border-line/70 bg-void-raised p-4">
               <AddModStashForm />
               <div className="border-t border-line/40 pt-4">
                 <BulkAddModStashForm />
@@ -56,7 +56,7 @@ export default async function ModsPage() {
         <div className="max-w-2xl">
           <h2 className="heading-2">Casual fodder (top by sell)</h2>
           <p className="body-1 mt-1">
-            Vault, nightmare, loot, and bounty-set rares you usually dissolve — ranked by current
+            Vault, nightmare, loot, and bounty-set rares you usually dissolve, ranked by current
             sell so the ones worth listing float up. Augments stay on Syndicates.
           </p>
         </div>

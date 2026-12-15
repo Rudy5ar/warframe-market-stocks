@@ -20,13 +20,6 @@ export function RecBadge({ recommendation }: { recommendation: string | null | u
 
   const key = recommendation.toLowerCase();
   const label = LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
-  const dot = GOOD_BUY.has(key)
-    ? "bg-teal"
-    : GOOD_SELL.has(key)
-      ? "bg-gold"
-      : WARN.has(key)
-        ? "bg-red"
-        : "bg-platinum-faint";
   const tone = GOOD_BUY.has(key)
     ? "text-teal"
     : GOOD_SELL.has(key)
@@ -36,8 +29,7 @@ export function RecBadge({ recommendation }: { recommendation: string | null | u
         : "text-platinum-dim";
 
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${tone}`}>
-      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
+    <span className={`text-xs font-medium whitespace-nowrap ${tone}`}>
       {label}
     </span>
   );

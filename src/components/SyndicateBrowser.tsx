@@ -36,10 +36,9 @@ function FreshnessCell({ scannedAt, isLive }: { scannedAt: string | null; isLive
   if (isLive) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-teal"
+        className="text-xs font-medium text-teal"
         title={formatDateTime(scannedAt)}
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
         Live
       </span>
     );
@@ -238,7 +237,7 @@ export function SyndicateBrowser({
     } catch {
       setVerifyFeedback((prev) => ({
         ...prev,
-        [slug]: { text: "Network error — try again", isError: true },
+        [slug]: { text: "Network error, try again", isError: true },
       }));
     } finally {
       setVerifyingSlug(null);
@@ -261,7 +260,7 @@ export function SyndicateBrowser({
               key={slug}
               type="button"
               onClick={() => focusOnly(slug)}
-              className={`desk-interactive flex w-full items-center justify-between gap-3 rounded-md bg-void-raised p-4 text-left hover:bg-void-panel ${
+              className={`desk-interactive flex w-full items-center justify-between gap-3 rounded border border-line/70 bg-void-raised p-4 text-left hover:bg-void-panel ${
                 isHidden ? "opacity-50" : ""
               }`}
             >
@@ -277,7 +276,7 @@ export function SyndicateBrowser({
               </div>
               <PlatValue
                 value={topMod?.lowestSell ?? null}
-                className="shrink-0 rounded bg-void-panel px-2.5 py-1 text-base font-bold text-platinum"
+                className="shrink-0 text-base font-bold text-platinum"
               />
             </button>
           );
@@ -285,7 +284,7 @@ export function SyndicateBrowser({
       </div>
 
       {/* Multi-select visibility bar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-md bg-void-raised p-4">
+      <div className="flex flex-wrap items-center gap-2 border-y border-line/70 py-3.5">
         <span className="label-1">Syndicates</span>
         {SYNDICATES.map((name) => {
           const slug = syndicateSlug(name);
@@ -378,8 +377,8 @@ export function SyndicateBrowser({
                 </div>
               </div>
               {section.unscanned ? (
-                <p className="caption-1 rounded-md bg-void-raised px-4 py-3">
-                  Not scanned yet — select Verify top 12 live or wait for the next 10-minute refresh.
+                <p className="caption-1 rounded border border-line/70 bg-void-raised px-4 py-3">
+                  Not scanned yet. Select Verify top 12 live or wait for the next 10-minute refresh.
                 </p>
               ) : null}
               <SyndicateTable section={section} liveUrls={liveUrls} />

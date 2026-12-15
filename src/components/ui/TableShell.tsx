@@ -8,7 +8,7 @@ export function TableShell({
   minWidth?: string;
 }) {
   return (
-    <div className="scroll-thin max-h-[72vh] overflow-auto rounded-md bg-void-raised">
+    <div className="scroll-thin max-h-[72vh] overflow-auto rounded border border-line/70 bg-void-raised">
       <table className="w-full border-collapse text-sm" style={{ minWidth }}>
         {children}
       </table>
@@ -27,7 +27,7 @@ export function Th({
 }) {
   return (
     <th
-      className={`label-1 sticky top-0 z-[1] bg-void-inset px-4 py-3 ${
+      className={`label-1 sticky top-0 z-[1] border-b border-line/60 bg-void-inset px-4 py-3 ${
         align === "right" ? "text-right" : "text-left"
       } ${className}`}
     >

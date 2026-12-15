@@ -121,8 +121,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="heading-1">{item.itemName}</h1>
               {liveTop ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-teal">
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden />
+                <span className="text-xs font-medium text-teal">
                   Live orders
                 </span>
               ) : null}
@@ -159,8 +158,8 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
       </section>
 
       {/* Summary Strip + Recent Price Curve */}
-      <div className="grid gap-4 lg:grid-cols-[1fr_240px]">
-        <div className="grid grid-cols-2 divide-x divide-y divide-line/40 overflow-hidden rounded-md bg-void-raised sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+      <div className="grid divide-y divide-line/60 border-y border-line/70 lg:grid-cols-[1fr_240px] lg:divide-x lg:divide-y-0">
+        <div className="grid grid-cols-2 divide-x divide-y divide-line/50 sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
           <div className="px-4 py-3.5">
             <div className="label-1 text-cyan">{liveTop ? "Live sell" : "Lowest sell"}</div>
             <div className="mt-1.5">
@@ -199,7 +198,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-2 rounded-md bg-void-raised px-4 py-3.5">
+        <div className="flex flex-col justify-between gap-2 px-4 py-3.5">
           <span className="label-1">Recent price curve</span>
           {sparkValues.filter((v) => v !== null).length >= 2 ? (
             <Sparkline values={sparkValues} className="h-10 w-full text-cyan" />
@@ -247,14 +246,10 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                     <td className="px-4 py-3 font-medium text-platinum">{order.user.ingameName}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                        className={`text-xs font-medium ${
                           isIngame ? "text-teal" : "text-cyan"
                         }`}
                       >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${isIngame ? "bg-teal" : "bg-cyan"}`}
-                          aria-hidden
-                        />
                         {isIngame ? "In game" : "Online (site)"}
                       </span>
                     </td>
