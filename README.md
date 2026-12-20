@@ -1,38 +1,24 @@
-# WF Stocks
+# Tenno Desk
 
-Personal Warframe.market platinum monitor. Cron scans PC orders into Supabase; the dashboard tells you what to flip, list, or run this session.
+A Warframe.market PC companion for checking Syndicate augment prices, Baro ducat ratios, relic expected values, and live listings between missions.
 
 **Live:** [warframe-market-stocks.vercel.app](https://warframe-market-stocks.vercel.app)
 
-Sign in for a private watchlist and mod stash. Market boards (flips, alerts, relics, ducats) are the shared scan.
+## What it does
 
-![Command-center home — four job lanes](docs/home.png)
-
-Home is a command center, not a dump of tables. Teal is a flip, amber is “list instead of dissolve,” red is a price drop.
-
-## Boards
-
-**Flips** — items clearing the spread/ROI bar, ranked for the session.
-
-![Flips board](docs/flips.png)
-
-**Don't dissolve** — stash + fodder rares, with a list/dissolve call.
-
-![Mods board](docs/mods.png)
-
-**Relics** — Intact / Radiant expected value from current part sells.
-
-![Relic value board](docs/relics.png)
-
-Also: syndicate augments, ducat efficiency, alerts, watchlist, item history with a sell sparkline.
+- **Syndicates (home):** Pick your syndicates once (saved in your browser, with Left 3 and Right 3 presets) to see which augments sell for the most plat right now. Filters low-volume listings by default, shows 48h median and volume, lets you copy mod names for the Orbiter terminal, and checks the top 12 live against warframe.market.
+- **Baro Ducats:** Prime parts sorted by ducats per plat from the live `/v1/tools/ducats` feed.
+- **Relics:** Intact and Radiant expected platinum values using current part prices.
+- **Deals:** Recent in-game listings compared against 48h medians, with rank-skewed mods and arcanes filtered out.
+- **Mods & Watchlist:** Optional signed-in lists for tracking excess mods (list vs. dissolve for endo) and pinned items.
 
 ## Stack
 
-Next.js 15 (App Router) + Tailwind · Supabase Postgres · Vercel Hobby · GitHub Actions every 4h (plus a daily Vercel cron backup)
+Next.js 15 (App Router), Tailwind CSS, Supabase Postgres, and Vercel Hobby.
 
-Warframe.market **API only** (no HTML scrape): items + orders on **v2**, statistics on **v1**. Cap is 3 req/s. Scans are batched with a `scan_cursor` so a single serverless run stays short.
+Data comes strictly from the Warframe.market API (v2 for items and orders, v1 for 48h statistics and the ducats feed), capped at 3 req/s.
 
-## Local
+## Local setup
 
 ```powershell
 npm install
@@ -40,23 +26,19 @@ copy .env.example .env.local
 npm run dev
 ```
 
-Fill `.env.local` from `.env.example`:
+Fill `.env.local` using `.env.example`:
 
-| Need | What |
-|------|------|
-| Supabase | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
-| Cron | `CRON_SECRET` — Bearer token for `/api/cron/*` |
-| WFM | `WFM_USER_AGENT` — descriptive, with a contact |
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side writes for scans and cron routes |
+| `CRON_SECRET` | Bearer token for `/api/cron/*` |
+| `WFM_USER_AGENT` | User-Agent string sent to warframe.market |
 
-Optional scan knobs (`MIN_SPREAD`, `MIN_ROI_PCT`, …) live in `.env.example`.
+Optional threshold overrides (`MIN_SPREAD`, `MIN_ROI_PCT`, etc.) are listed in `.env.example`. Do not commit `.env.local`, `SUPABASE_SERVICE_ROLE_KEY`, or `CRON_SECRET`.
 
-Never commit `.env.local`, `SUPABASE_SERVICE_ROLE_KEY`, or `CRON_SECRET`. The anon key is public by design.
-
-## Accounts
-
-Email + password via Supabase Auth. Apply `supabase/migrations/` (including `user_accounts`) to the project. Signup confirms immediately so the confirm-email link is not required. If you still get a confirm mail pointing at `localhost:3000`, ignore it and **Sign in** with the same password.
-
-## Scan
+## Scheduled scans
 
 ```powershell
 $secret = "<CRON_SECRET from .env.local>"
@@ -64,6 +46,8 @@ Invoke-RestMethod -Method POST -Uri "http://localhost:3000/api/cron/sync-items" 
 Invoke-RestMethod -Method POST -Uri "http://localhost:3000/api/cron/scan" -Headers @{ Authorization = "Bearer $secret" }
 ```
 
-Production: GitHub Actions (`APP_URL` + `CRON_SECRET` repo secrets) every 4 hours UTC. Vercel Hobby also hits `/api/cron/scan` once a day at 06:00 UTC.
+In production, GitHub Actions hits `/api/cron/scan` every 6 hours UTC (with a daily Vercel cron backup at 06:00 UTC), and Supabase `pg_cron` refreshes syndicate augments every 2 hours.
 
-Cron stays on `CRON_SECRET`. Personal lists are per account (`auth.uid()` + RLS).
+## Accounts
+
+Email and password auth runs on Supabase Auth. Apply the SQL migrations in `supabase/migrations/` before deploying; watchlist and mod stash tables are scoped per user with RLS (`auth.uid()`).

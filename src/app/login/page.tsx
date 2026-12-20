@@ -43,9 +43,9 @@ export default async function LoginPage({
       ) : null}
       <AuthForm mode="login" next={next} showSignupLink={signupsOpen} />
       <p className="caption-1">
-        Just browsing deals?{" "}
+        Just checking prices?{" "}
         <Link href="/" className="font-semibold text-cyan hover:underline">
-          Return to Desk
+          Back to home
         </Link>
       </p>
     </div>

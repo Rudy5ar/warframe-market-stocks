@@ -39,7 +39,7 @@ export default async function FlipsPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Market deals"
-        description="Live just-posted in-game listings (< 60s) compared against 48h medians with 1-click whisper copy, plus broader catalog bargains and spikes."
+        description="Recent in-game listings under 60s old compared against 48h medians, plus catalog discounts and price spikes."
       />
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line/70 py-3.5">

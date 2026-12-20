@@ -33,7 +33,7 @@ export default async function StatusPage() {
         <div className="max-w-xl">
           <h1 className="heading-1">Scan status</h1>
           <p className="body-1 mt-2">
-            Sharded Warframe.market PC catalog snapshots, cursor rotation, and daily alert counts.
+            Scan progress, catalog size, and daily alert counts for the Warframe.market PC sync.
           </p>
         </div>
 

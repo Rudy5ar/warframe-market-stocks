@@ -32,7 +32,7 @@ export default async function SyndicatesPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Syndicate augments"
-        description="Pick your syndicates once (saved locally) to see the highest-plat liquid augments right now. Use Verify top 12 live to sync the top rows directly against warframe.market."
+        description="Pick your syndicates (saved in your browser) to see which augments sell for the most plat right now, or check the top 12 live against warframe.market."
       />
 
       {noData ? (

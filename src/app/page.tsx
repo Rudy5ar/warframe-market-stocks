@@ -14,7 +14,7 @@ export default async function HomePage() {
       <section aria-label="Syndicate cash-ins" className="flex flex-col gap-5">
         <PageHeader
           title="Syndicate cash-ins"
-          description="Pick your syndicates once to see the highest-plat liquid augments right now. Copy any mod name straight into your Orbiter terminal, or verify the top 12 live."
+          description="Pick your syndicates to see which augments sell for the most plat right now. Copy a mod name for the Orbiter terminal, or check the top 12 live."
         />
         <SyndicateBrowser sections={briefing.syndicates} initialHidden={[]} compact />
       </section>

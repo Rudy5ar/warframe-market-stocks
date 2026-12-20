@@ -45,7 +45,7 @@ export default async function DucatsPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Baro Ducats"
-        description="Ranked by ducats per platinum (d/p). Parts at 12+ d/p are clean Baro fodder; under 8 d/p are worth selling for platinum instead."
+        description="Prime parts sorted by ducats per plat. Turn 12+ d/p parts into ducats and sell anything under 8 d/p for plat."
         actions={canSync ? <CatalogSyncButton label="prices" urlNames={syncUrls} /> : undefined}
       />
 

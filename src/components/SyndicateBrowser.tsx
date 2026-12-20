@@ -92,7 +92,7 @@ function VolumeCell({ volume }: { volume: number | null }) {
   return (
     <span
       className={`font-mono-num text-xs font-medium ${tone}`}
-      title={volume < 5 ? "Low 48h trade volume — price may sit unsold" : `${volume} trades in 48h`}
+      title={volume < 5 ? "Low 48h volume (may take a while to sell)" : `${volume} trades in 48h`}
     >
       {formatVolume(volume)}
     </span>

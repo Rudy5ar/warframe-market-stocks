@@ -32,7 +32,7 @@ export default function OpenGraphImage() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: 30, fontWeight: 700 }}>
             <span>Tenno</span>
-            <span style={{ color: "#5BB3D6" }}>Desk</span>
+            <span style={{ color: "#D4B86A" }}>Desk</span>
           </div>
           <div
             style={{
@@ -48,7 +48,7 @@ export default function OpenGraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "940px" }}>
           <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.08, letterSpacing: "-0.02em" }}>
-            Live Deals, Syndicate Cash-Ins &amp; Baro Ducats
+            Syndicate Cash-Ins, Baro Ducats &amp; Relics
           </div>
           <div
             style={{
@@ -57,8 +57,8 @@ export default function OpenGraphImage() {
               color: "#A8B7CC",
             }}
           >
-            Second-monitor Warframe trading desk with 1-click whispers, 48h median spreads,
-            unvaulted Relic EV, and Mod Stash tracking.
+            Warframe.market PC prices for Syndicate augments, Baro ducat fodder, unvaulted Relic
+            EV, and live in-game listings.
           </div>
         </div>
 
