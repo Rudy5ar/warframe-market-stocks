@@ -63,9 +63,9 @@ export function ItemSearch() {
           Search items
         </label>
         <Search
-          size={14}
+          size={13}
           strokeWidth={1.75}
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-platinum-faint"
+          className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-platinum-faint"
           aria-hidden
         />
         <input
@@ -76,11 +76,11 @@ export function ItemSearch() {
           onFocus={() => hits.length > 0 && setOpen(true)}
           placeholder="Search items…"
           autoComplete="off"
-          className="desk-interactive h-9 w-full rounded bg-void-inset pr-3 pl-9 text-sm text-platinum placeholder:text-platinum-faint hover:bg-void-panel/80 focus:bg-void-panel"
+          className="desk-interactive h-8 w-full rounded border border-line bg-void-inset pr-2.5 pl-8 text-xs text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-gold/70 focus:outline-none"
         />
       </form>
       {open && hits.length > 0 ? (
-        <ul className="scroll-thin absolute right-0 z-40 mt-2 max-h-72 w-full min-w-[260px] overflow-auto rounded-md bg-void-raised p-1 shadow-2xl">
+        <ul className="scroll-thin absolute right-0 z-40 mt-1.5 max-h-72 w-full min-w-[260px] overflow-auto rounded border border-line-strong bg-void-raised p-1 shadow-lg">
           {hits.map((hit) => (
             <li key={hit.urlName}>
               <button

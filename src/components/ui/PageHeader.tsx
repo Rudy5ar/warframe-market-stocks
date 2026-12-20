@@ -10,8 +10,8 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 pb-1">
-      <div className="flex max-w-2xl flex-col gap-1.5">
+    <header className="flex flex-wrap items-baseline justify-between gap-3">
+      <div className="flex max-w-2xl flex-col gap-0.5">
         <h1 className="heading-1">{title}</h1>
         {description ? <p className="body-1">{description}</p> : null}
       </div>

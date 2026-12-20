@@ -14,11 +14,11 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0A0E16",
-          color: "#E9EFF7",
+          backgroundColor: "#111113",
+          color: "#EDEDEB",
           padding: "64px 72px",
           fontFamily: "sans-serif",
-          borderTop: "4px solid #5BB3D6",
+          borderTop: "4px solid #D8B35A",
         }}
       >
         <div
@@ -26,19 +26,19 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderBottom: "1px solid #1F2B3F",
+            borderBottom: "1px solid #27272C",
             paddingBottom: "24px",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: 30, fontWeight: 700 }}>
             <span>Tenno</span>
-            <span style={{ color: "#D4B86A" }}>Desk</span>
+            <span style={{ color: "#D8B35A" }}>Desk</span>
           </div>
           <div
             style={{
               fontFamily: "monospace",
               fontSize: 18,
-              color: "#8195B0",
+              color: "#6F6E6A",
               letterSpacing: "0.06em",
             }}
           >
@@ -54,7 +54,7 @@ export default function OpenGraphImage() {
             style={{
               fontSize: 26,
               lineHeight: 1.4,
-              color: "#A8B7CC",
+              color: "#9E9D99",
             }}
           >
             Warframe.market PC prices for Syndicate augments, Baro ducat fodder, unvaulted Relic
@@ -67,15 +67,15 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid #1F2B3F",
+            borderTop: "1px solid #27272C",
             paddingTop: "24px",
             fontFamily: "monospace",
             fontSize: 18,
-            color: "#8195B0",
+            color: "#6F6E6A",
           }}
         >
           <span>warframe-market-stocks.vercel.app</span>
-          <span style={{ color: "#63B995" }}>LIVE IN-GAME LISTINGS · 48H MEDIANS</span>
+          <span style={{ color: "#5CB88A" }}>LIVE IN-GAME LISTINGS · 48H MEDIANS</span>
         </div>
       </div>
     ),

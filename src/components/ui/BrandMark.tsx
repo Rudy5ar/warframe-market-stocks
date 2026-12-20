@@ -1,43 +1,25 @@
-export function BrandMark({ size = 28 }: { size?: number }) {
+export function BrandMark({ size = 24 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 24 24"
       fill="none"
       aria-hidden
       className="shrink-0"
     >
-      <rect width="64" height="64" rx="12" fill="#0F1521" />
-      <path
-        d="M32 12L47 28L32 52L17 28L32 12Z"
-        fill="#131C2C"
-        stroke="#5BB3D6"
-        strokeWidth="2.6"
-        strokeLinejoin="round"
+      <rect
+        x="0.75"
+        y="0.75"
+        width="22.5"
+        height="22.5"
+        rx="4"
+        fill="#18181B"
+        stroke="#2E2E35"
+        strokeWidth="1.5"
       />
-      <path
-        d="M32 20L40 28.5L32 42L24 28.5L32 20Z"
-        fill="#5BB3D6"
-        fillOpacity="0.18"
-        stroke="#E9EFF7"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M13 26L20 32L14 38"
-        stroke="#D9BB6C"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M51 26L44 32L50 38"
-        stroke="#D9BB6C"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M12 5.5L17.5 12L12 18.5L6.5 12L12 5.5Z" stroke="#D8B35A" strokeWidth="1.6" />
+      <rect x="10.75" y="10.75" width="2.5" height="2.5" transform="rotate(45 12 12)" fill="#D8B35A" />
     </svg>
   );
 }

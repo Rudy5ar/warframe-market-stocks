@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 
 export function TableShell({
   children,
-  minWidth = "720px",
+  minWidth = "700px",
 }: {
   children: ReactNode;
   minWidth?: string;
 }) {
   return (
-    <div className="scroll-thin max-h-[72vh] overflow-auto rounded border border-line/70 bg-void-raised">
-      <table className="w-full border-collapse text-sm" style={{ minWidth }}>
+    <div className="scroll-thin overflow-x-auto rounded border border-line bg-void-raised">
+      <table className="w-full border-collapse text-[13px]" style={{ minWidth }}>
         {children}
       </table>
     </div>
@@ -27,7 +27,7 @@ export function Th({
 }) {
   return (
     <th
-      className={`label-1 sticky top-0 z-[1] border-b border-line/60 bg-void-inset px-4 py-3 ${
+      className={`border-b border-line bg-rail px-3 py-2 text-xs font-medium text-platinum-faint ${
         align === "right" ? "text-right" : "text-left"
       } ${className}`}
     >
@@ -38,7 +38,7 @@ export function Th({
 
 export function Tr({ children }: { children: ReactNode }) {
   return (
-    <tr className="desk-row border-b border-line/40 last:border-b-0 hover:bg-void-panel/75">
+    <tr className="desk-row border-b border-line/60 last:border-b-0 hover:bg-void-panel/60">
       {children}
     </tr>
   );

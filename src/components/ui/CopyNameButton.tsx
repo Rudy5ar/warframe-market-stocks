@@ -30,10 +30,10 @@ export function CopyNameButton({
       onClick={() => void handleCopy()}
       title={title ?? `Copy "${value}" to search in-game`}
       aria-label={`Copy ${value}`}
-      className={`desk-interactive inline-flex min-h-8 items-center gap-1 rounded px-2 py-1 text-xs font-medium ${
+      className={`desk-interactive inline-flex h-7 items-center gap-1 rounded border px-2 text-xs font-medium ${
         copied
-          ? "bg-teal/15 text-teal"
-          : "bg-void-inset text-platinum-dim hover:bg-void-panel hover:text-cyan"
+          ? "border-teal/40 bg-teal/10 text-teal"
+          : "border-line bg-void-inset text-platinum-dim hover:border-line-strong hover:text-platinum"
       }`}
     >
       {copied ? (

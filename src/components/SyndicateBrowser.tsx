@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, LayoutGrid, ListOrdered, RefreshCw, Zap } from "lucide-react";
+import { Check, RefreshCw } from "lucide-react";
 
 import { SyndicateSyncButton } from "@/components/SyndicateSyncButton";
 import { CopyNameButton } from "@/components/ui/CopyNameButton";
@@ -29,6 +29,15 @@ const RIGHT_THREE_SLUGS = new Set([
   syndicateSlug("Red Veil"),
   syndicateSlug("New Loka"),
 ]);
+
+const SHORT_NAME: Record<string, string> = {
+  "Steel Meridian": "Steel Meridian",
+  "Arbiters of Hexis": "Arbiters",
+  "Cephalon Suda": "Suda",
+  "The Perrin Sequence": "Perrin",
+  "Red Veil": "Red Veil",
+  "New Loka": "New Loka",
+};
 
 type SortMode = "sell" | "median" | "volume";
 type MinVolMode = 5 | 15 | 0;
@@ -76,7 +85,7 @@ function FreshnessCell({ scannedAt, isLive }: { scannedAt: string | null; isLive
   const isStale = ageMs > 4 * 60 * 60 * 1000;
   return (
     <span
-      className={`font-mono-num text-xs ${isStale ? "text-amber" : "text-platinum-dim"}`}
+      className={`font-mono-num text-xs ${isStale ? "text-amber" : "text-platinum-faint"}`}
       title={formatDateTime(scannedAt)}
     >
       {formatRelativeTime(scannedAt)}
@@ -91,7 +100,7 @@ function VolumeCell({ volume }: { volume: number | null }) {
   const tone = volume >= 15 ? "text-teal" : volume < 5 ? "text-amber" : "text-platinum-dim";
   return (
     <span
-      className={`font-mono-num text-xs font-medium ${tone}`}
+      className={`font-mono-num text-xs ${tone}`}
       title={volume < 5 ? "Low 48h volume (may take a while to sell)" : `${volume} trades in 48h`}
     >
       {formatVolume(volume)}
@@ -119,12 +128,12 @@ function SellLadderCell({
         : null;
 
   return (
-    <div className="flex flex-col items-end">
+    <div className="flex items-baseline justify-end gap-1.5">
       <PlatValue
         value={lowestSell}
         className={`font-semibold ${highlight ? "text-gold" : "text-platinum"}`}
       />
-      {ladder ? <span className="font-mono-num caption-1">{ladder}</span> : null}
+      {ladder ? <span className="font-mono-num text-[11px] text-platinum-faint">{ladder}</span> : null}
     </div>
   );
 }
@@ -184,7 +193,6 @@ export function SyndicateBrowser({
     Record<string, { text: string; isError?: boolean }>
   >({});
 
-  // Restore saved syndicate selection from localStorage when no explicit ?hide= param was provided.
   useEffect(() => {
     if (initialHidden.length > 0) return;
     try {
@@ -232,7 +240,6 @@ export function SyndicateBrowser({
     [mergedSections, hidden],
   );
 
-  // Unified deduplicated leaderboard across all active syndicates.
   const unifiedMods = useMemo<UnifiedModRow[]>(() => {
     const byUrl = new Map<string, UnifiedModRow>();
     for (const section of visibleSections) {
@@ -339,13 +346,13 @@ export function SyndicateBrowser({
       setVerifyFeedback((prev) => ({
         ...prev,
         [key]: {
-          text: data.cached ? "Fresh (<3m)" : `Verified ${data.items?.length ?? 0} live`,
+          text: data.cached ? "Fresh (<3m)" : `Checked ${data.items?.length ?? 0} live`,
         },
       }));
     } catch {
       setVerifyFeedback((prev) => ({
         ...prev,
-        [key]: { text: "Network error, try again", isError: true },
+        [key]: { text: "Network error", isError: true },
       }));
     } finally {
       setVerifyingKey(null);
@@ -366,55 +373,10 @@ export function SyndicateBrowser({
   const leaderboardFeedback = verifyFeedback["leaderboard"];
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Alliance Presets + Toggleable 6-Syndicate Summary Strip */}
-      <section aria-label="Your syndicates" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="label-1 mr-1">Syndicates</span>
-            <button
-              type="button"
-              onClick={() => applyPreset("left3")}
-              aria-pressed={isLeft3Active}
-              className={`desk-interactive inline-flex min-h-8 items-center rounded px-2.5 py-1 text-xs font-medium ${
-                isLeft3Active
-                  ? "bg-cyan font-semibold text-void"
-                  : "bg-void-raised text-platinum-dim hover:bg-void-panel hover:text-platinum"
-              }`}
-            >
-              Left 3
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset("right3")}
-              aria-pressed={isRight3Active}
-              className={`desk-interactive inline-flex min-h-8 items-center rounded px-2.5 py-1 text-xs font-medium ${
-                isRight3Active
-                  ? "bg-cyan font-semibold text-void"
-                  : "bg-void-raised text-platinum-dim hover:bg-void-panel hover:text-platinum"
-              }`}
-            >
-              Right 3
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset("all")}
-              aria-pressed={isAll6Active}
-              className={`desk-interactive inline-flex min-h-8 items-center rounded px-2.5 py-1 text-xs font-medium ${
-                isAll6Active
-                  ? "bg-void-panel text-cyan"
-                  : "bg-void-raised text-platinum-dim hover:bg-void-panel hover:text-platinum"
-              }`}
-            >
-              All 6
-            </button>
-          </div>
-          <span className="caption-1">
-            {activeSlugs.length}/6 active · Click cards to toggle
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
+    <div className="flex flex-col gap-3">
+      {/* Compact Syndicate Selector Bar (no bloated card grid) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Syndicates">
           {mergedSections.map((section) => {
             const slug = syndicateSlug(section.syndicate);
             const isActive = !hidden.has(slug);
@@ -425,191 +387,188 @@ export function SyndicateBrowser({
                 type="button"
                 onClick={() => toggleSyndicate(slug)}
                 aria-pressed={isActive}
-                className={`desk-interactive flex w-full items-center justify-between gap-2.5 rounded border px-3.5 py-3 text-left ${
+                title={
+                  topMod
+                    ? `${section.syndicate} top: ${topMod.itemName} (${topMod.lowestSell ?? "—"}p)`
+                    : section.syndicate
+                }
+                className={`desk-interactive inline-flex h-8 items-center gap-2 rounded border px-2.5 text-xs ${
                   isActive
-                    ? "border-cyan/45 bg-void-raised hover:bg-void-panel"
-                    : "border-line/50 bg-void-inset opacity-45 hover:opacity-75"
+                    ? "border-gold/50 bg-void-panel text-platinum"
+                    : "border-line bg-void-inset text-platinum-faint hover:border-line-strong hover:text-platinum-dim"
                 }`}
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`label-1 truncate ${
-                        isActive ? "text-cyan" : "text-platinum-faint"
-                      }`}
-                    >
-                      {section.syndicate}
-                    </span>
-                    {isActive ? (
-                      <Check
-                        size={12}
-                        strokeWidth={2.25}
-                        className="shrink-0 text-cyan"
-                        aria-hidden
-                      />
-                    ) : null}
-                  </div>
-                  <div className="title-1 mt-0.5 truncate">
-                    {topMod?.itemName ?? "No priced mods"}
-                  </div>
-                  <div className="font-mono-num caption-1 mt-0.5 truncate">
-                    {topMod?.compat ? `${topMod.compat} · ` : ""}
-                    {topMod?.volume48h != null
-                      ? `${topMod.volume48h} vol`
-                      : `${section.mods.length} mods`}
-                  </div>
-                </div>
-                <div className="shrink-0 text-right">
-                  <PlatValue
-                    value={topMod?.lowestSell ?? null}
-                    className="text-base font-bold text-gold"
-                  />
-                  {topMod?.median48h != null ? (
-                    <div className="font-mono-num caption-1">
-                      avg {Math.round(topMod.median48h)}p
-                    </div>
-                  ) : null}
-                </div>
+                <span className="font-medium">{SHORT_NAME[section.syndicate] ?? section.syndicate}</span>
+                {topMod?.lowestSell != null ? (
+                  <span
+                    className={`font-mono-num text-[11px] ${
+                      isActive ? "text-gold" : "text-platinum-faint"
+                    }`}
+                  >
+                    {topMod.lowestSell}p
+                  </span>
+                ) : null}
               </button>
             );
           })}
         </div>
-      </section>
 
-      {/* Toolbar: Search, Liquidity Floor, Sort, View Mode, Verify Live */}
-      <div className="flex flex-col gap-3 border-y border-line/70 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => applyPreset("left3")}
+            className={`desk-interactive hover:text-platinum ${
+              isLeft3Active ? "font-semibold text-gold" : "text-platinum-faint"
+            }`}
+          >
+            Left 3
+          </button>
+          <span className="text-line-strong">/</span>
+          <button
+            type="button"
+            onClick={() => applyPreset("right3")}
+            className={`desk-interactive hover:text-platinum ${
+              isRight3Active ? "font-semibold text-gold" : "text-platinum-faint"
+            }`}
+          >
+            Right 3
+          </button>
+          <span className="text-line-strong">/</span>
+          <button
+            type="button"
+            onClick={() => applyPreset("all")}
+            className={`desk-interactive hover:text-platinum ${
+              isAll6Active ? "font-semibold text-gold" : "text-platinum-faint"
+            }`}
+          >
+            All 6
+          </button>
+        </div>
+      </div>
+
+      {/* Single-Row Control Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-y border-line py-2.5">
+        <div className="flex flex-wrap items-center gap-3">
           <FilterInput
             value={query}
             onChange={setQuery}
-            placeholder="Filter augments, Warframes, or syndicates…"
+            placeholder="Filter augments or frames…"
           />
 
-          <div className="flex flex-wrap items-center gap-2">
-            {leaderboardFeedback ? (
-              <span
-                className={`inline-flex items-center gap-1 text-xs font-medium ${
-                  leaderboardFeedback.isError ? "text-red" : "text-teal"
+          <div className="flex items-center gap-1 text-xs">
+            <span className="mr-1 text-platinum-faint">Vol</span>
+            {(
+              [
+                [5, "5+"],
+                [15, "15+"],
+                [0, "All"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setMinVol(value)}
+                aria-pressed={minVol === value}
+                className={`desk-interactive h-7 rounded px-2 text-xs ${
+                  minVol === value
+                    ? "bg-void-panel font-medium text-platinum"
+                    : "text-platinum-dim hover:text-platinum"
                 }`}
               >
-                {leaderboardFeedback.isError ? null : (
-                  <Check size={13} strokeWidth={1.75} aria-hidden />
-                )}
-                {leaderboardFeedback.text}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={handleVerifyLeaderboard}
-              disabled={verifyingKey !== null || filteredUnified.length === 0}
-              className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded bg-cyan px-3.5 py-1.5 text-xs font-semibold text-void hover:bg-cyan-bright disabled:opacity-50"
-            >
-              {verifyingKey === "leaderboard" ? (
-                <>
-                  <RefreshCw size={13} strokeWidth={2} className="animate-spin" aria-hidden />
-                  Checking top 12…
-                </>
-              ) : (
-                <>
-                  <Zap size={13} strokeWidth={2} aria-hidden />
-                  Verify top 12 live
-                </>
-              )}
-            </button>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1 text-xs">
+            <span className="mr-1 text-platinum-faint">Sort</span>
+            {(
+              [
+                ["sell", "Sell"],
+                ["median", "Median"],
+                ["volume", "Volume"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setSort(value)}
+                aria-pressed={sort === value}
+                className={`desk-interactive h-7 rounded px-2 text-xs ${
+                  sort === value
+                    ? "bg-void-panel font-medium text-platinum"
+                    : "text-platinum-dim hover:text-platinum"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line/40 pt-2.5">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="label-1 mr-0.5">Vol</span>
-              {(
-                [
-                  [5, "5+ liquid"],
-                  [15, "15+ fast"],
-                  [0, "All"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setMinVol(value)}
-                  aria-pressed={minVol === value}
-                  className={`desk-interactive inline-flex min-h-8 items-center rounded px-2.5 text-xs font-medium ${
-                    minVol === value
-                      ? "bg-void-panel text-cyan"
-                      : "bg-void-inset text-platinum-dim hover:bg-void-raised hover:text-platinum"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="label-1 mr-0.5">Sort</span>
-              {(
-                [
-                  ["sell", "Highest sell"],
-                  ["median", "48h median"],
-                  ["volume", "Most liquid"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setSort(value)}
-                  aria-pressed={sort === value}
-                  className={`desk-interactive inline-flex min-h-8 items-center rounded px-2.5 text-xs font-medium ${
-                    sort === value
-                      ? "bg-void-panel text-cyan"
-                      : "bg-void-inset text-platinum-dim hover:bg-void-raised hover:text-platinum"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
+        <div className="flex flex-wrap items-center gap-2.5">
           {!compact ? (
-            <div className="flex items-center gap-1 rounded bg-void-inset p-0.5">
+            <div className="flex items-center gap-1 text-xs">
               <button
                 type="button"
                 onClick={() => setView("ranked")}
                 aria-pressed={view === "ranked"}
-                className={`desk-interactive inline-flex min-h-8 items-center gap-1.5 rounded px-2.5 text-xs font-medium ${
+                className={`desk-interactive h-7 rounded px-2 text-xs ${
                   view === "ranked"
-                    ? "bg-void-panel text-cyan"
+                    ? "bg-void-panel font-medium text-platinum"
                     : "text-platinum-dim hover:text-platinum"
                 }`}
               >
-                <ListOrdered size={13} strokeWidth={1.75} aria-hidden />
                 Ranked ({filteredUnified.length})
               </button>
               <button
                 type="button"
                 onClick={() => setView("grouped")}
                 aria-pressed={view === "grouped"}
-                className={`desk-interactive inline-flex min-h-8 items-center gap-1.5 rounded px-2.5 text-xs font-medium ${
+                className={`desk-interactive h-7 rounded px-2 text-xs ${
                   view === "grouped"
-                    ? "bg-void-panel text-cyan"
+                    ? "bg-void-panel font-medium text-platinum"
                     : "text-platinum-dim hover:text-platinum"
                 }`}
               >
-                <LayoutGrid size={13} strokeWidth={1.75} aria-hidden />
-                By syndicate
+                Grouped
               </button>
             </div>
           ) : (
             <Link
               href="/syndicates"
-              className="desk-interactive inline-flex min-h-8 items-center gap-1 text-xs font-medium text-cyan hover:text-cyan-bright"
+              className="desk-interactive text-xs text-platinum-dim hover:text-gold"
             >
-              Full board ({filteredUnified.length})
-              <ArrowRight size={13} strokeWidth={1.75} aria-hidden />
+              All {filteredUnified.length} →
             </Link>
           )}
+
+          {leaderboardFeedback ? (
+            <span
+              className={`inline-flex items-center gap-1 text-xs ${
+                leaderboardFeedback.isError ? "text-red" : "text-teal"
+              }`}
+            >
+              {leaderboardFeedback.isError ? null : <Check size={12} strokeWidth={2} aria-hidden />}
+              {leaderboardFeedback.text}
+            </span>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={handleVerifyLeaderboard}
+            disabled={verifyingKey !== null || filteredUnified.length === 0}
+            className="desk-interactive inline-flex h-8 items-center gap-1.5 rounded bg-gold px-3 text-xs font-semibold text-void hover:bg-gold-bright disabled:opacity-50"
+          >
+            {verifyingKey === "leaderboard" ? (
+              <>
+                <RefreshCw size={12} strokeWidth={2} className="animate-spin" aria-hidden />
+                Checking…
+              </>
+            ) : (
+              "Verify top 12 live"
+            )}
+          </button>
         </div>
       </div>
 
@@ -620,55 +579,57 @@ export function SyndicateBrowser({
           <button
             type="button"
             onClick={() => applyPreset("all")}
-            className="font-semibold text-cyan hover:underline"
+            className="font-medium text-gold hover:underline"
           >
-            Enable all 6 syndicates
+            Show all 6
           </button>
         </EmptyState>
       ) : compact || view === "ranked" ? (
         filteredUnified.length === 0 ? (
           <EmptyState>
-            No augments match your current filter.{" "}
+            No augments match this filter.{" "}
             <button
               type="button"
               onClick={() => {
                 setQuery("");
                 setMinVol(0);
               }}
-              className="font-semibold text-cyan hover:underline"
+              className="font-medium text-gold hover:underline"
             >
               Reset filters
             </button>
           </EmptyState>
         ) : (
-          <div className="flex flex-col gap-3">
-            <TableShell minWidth="820px">
+          <div className="flex flex-col gap-2.5">
+            <TableShell minWidth="780px">
               <thead>
                 <tr>
-                  <Th>#</Th>
-                  <Th>Augment mod</Th>
+                  <Th className="w-9">#</Th>
+                  <Th>Augment</Th>
                   <Th>Syndicate</Th>
                   <Th>Frame / Weapon</Th>
                   <Th align="right">Lowest sell</Th>
-                  <Th align="right">Instant buy</Th>
+                  <Th align="right">Buy</Th>
                   <Th align="right">48h med</Th>
                   <Th align="right">48h vol</Th>
-                  <Th align="right">Updated</Th>
+                  <Th align="right">Age</Th>
                   <Th align="right">Actions</Th>
                 </tr>
               </thead>
               <tbody>
                 {displayedUnified.map((mod, idx) => (
                   <Tr key={mod.urlName}>
-                    <td className="font-mono-num caption-1 px-4 py-3">{idx + 1}</td>
-                    <td className="px-4 py-3">
+                    <td className="font-mono-num px-3 py-2 text-xs text-platinum-faint">
+                      {idx + 1}
+                    </td>
+                    <td className="px-3 py-2">
                       <ItemNameLink urlName={mod.urlName} name={mod.itemName} thumb={mod.thumb} />
                     </td>
-                    <td className="px-4 py-3 text-xs text-platinum-dim">
-                      {mod.syndicates.join(" · ")}
+                    <td className="px-3 py-2 text-xs text-platinum-dim">
+                      {mod.syndicates.map((s) => SHORT_NAME[s] ?? s).join(", ")}
                     </td>
-                    <td className="px-4 py-3 text-xs text-platinum-dim">{mod.compat ?? "—"}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3 py-2 text-xs text-platinum-dim">{mod.compat ?? "—"}</td>
+                    <td className="px-3 py-2 text-right">
                       <SellLadderCell
                         lowestSell={mod.lowestSell}
                         spread={mod.spread}
@@ -676,22 +637,22 @@ export function SyndicateBrowser({
                         highlight={idx < 3}
                       />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <PlatValue value={mod.highestBuy} className="text-platinum-dim" />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <PlatValue
                         value={mod.median48h !== null ? Math.round(mod.median48h) : null}
                         className="text-platinum-dim"
                       />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <VolumeCell volume={mod.volume48h} />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <FreshnessCell scannedAt={mod.scannedAt} isLive={liveUrls.has(mod.urlName)} />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <div className="inline-flex items-center justify-end gap-1">
                         <CopyNameButton value={mod.itemName} />
                         <WfmLink urlName={mod.urlName} itemName={mod.itemName} />
@@ -703,22 +664,22 @@ export function SyndicateBrowser({
             </TableShell>
 
             {filteredUnified.length > pageLimit ? (
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex justify-center">
                 <button
                   type="button"
                   onClick={() => setShowAllRows((prev) => !prev)}
-                  className="desk-interactive inline-flex min-h-9 items-center rounded bg-void-raised px-4 text-xs font-medium text-platinum-dim hover:bg-void-panel hover:text-cyan"
+                  className="desk-interactive inline-flex h-8 items-center rounded border border-line px-3 text-xs text-platinum-dim hover:border-line-strong hover:text-platinum"
                 >
                   {showAllRows
-                    ? `Show top ${pageLimit} only`
-                    : `Show all ${filteredUnified.length} augments`}
+                    ? `Show top ${pageLimit}`
+                    : `Show all ${filteredUnified.length}`}
                 </button>
               </div>
             ) : null}
           </div>
         )
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           {visibleSections.map((section) => {
             const slug = syndicateSlug(section.syndicate);
             const isVerifying = verifyingKey === slug;
@@ -735,22 +696,20 @@ export function SyndicateBrowser({
               .sort((a, b) => compareMods(a, b, sort));
 
             return (
-              <section key={section.syndicate} className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-baseline gap-2.5">
+              <section key={section.syndicate} className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-baseline gap-2">
                     <h2 className="heading-2">{section.syndicate}</h2>
-                    <span className="font-mono-num caption-1">{sectionMods.length} augments</span>
+                    <span className="font-mono-num caption-1">{sectionMods.length}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {feedback ? (
                       <span
-                        className={`inline-flex items-center gap-1 text-xs font-medium ${
+                        className={`inline-flex items-center gap-1 text-xs ${
                           feedback.isError ? "text-red" : "text-teal"
                         }`}
                       >
-                        {feedback.isError ? null : (
-                          <Check size={13} strokeWidth={1.75} aria-hidden />
-                        )}
+                        {feedback.isError ? null : <Check size={12} strokeWidth={2} aria-hidden />}
                         {feedback.text}
                       </span>
                     ) : null}
@@ -758,23 +717,15 @@ export function SyndicateBrowser({
                       type="button"
                       onClick={() => void runVerify(slug, { syndicate: section.syndicate })}
                       disabled={verifyingKey !== null}
-                      className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded bg-teal/12 px-3 py-1.5 text-xs font-medium text-teal hover:bg-teal/20 disabled:opacity-50"
+                      className="desk-interactive inline-flex h-7 items-center gap-1 rounded border border-line px-2.5 text-xs text-platinum-dim hover:border-line-strong hover:text-platinum disabled:opacity-50"
                     >
                       {isVerifying ? (
                         <>
-                          <RefreshCw
-                            size={13}
-                            strokeWidth={1.75}
-                            className="animate-spin"
-                            aria-hidden
-                          />
-                          Checking top 12…
+                          <RefreshCw size={12} strokeWidth={2} className="animate-spin" aria-hidden />
+                          Checking…
                         </>
                       ) : (
-                        <>
-                          <Zap size={13} strokeWidth={1.75} aria-hidden />
-                          Verify top 12 live
-                        </>
+                        "Verify top 12"
                       )}
                     </button>
                     {canSync ? (
@@ -786,60 +737,60 @@ export function SyndicateBrowser({
                   </div>
                 </div>
                 {sectionMods.length === 0 ? (
-                  <EmptyState>No augments in {section.syndicate} match this filter.</EmptyState>
+                  <EmptyState>No augments match this filter.</EmptyState>
                 ) : (
-                  <TableShell minWidth="760px">
+                  <TableShell minWidth="720px">
                     <thead>
                       <tr>
-                        <Th>Augment mod</Th>
+                        <Th>Augment</Th>
                         <Th>Frame / Weapon</Th>
                         <Th align="right">Lowest sell</Th>
-                        <Th align="right">Instant buy</Th>
+                        <Th align="right">Buy</Th>
                         <Th align="right">48h med</Th>
                         <Th align="right">48h vol</Th>
-                        <Th align="right">Updated</Th>
+                        <Th align="right">Age</Th>
                         <Th align="right">Actions</Th>
                       </tr>
                     </thead>
                     <tbody>
                       {sectionMods.map((mod) => (
                         <Tr key={mod.urlName}>
-                          <td className="px-4 py-3">
+                          <td className="px-3 py-2">
                             <ItemNameLink
                               urlName={mod.urlName}
                               name={mod.itemName}
                               thumb={mod.thumb}
                             />
                           </td>
-                          <td className="px-4 py-3 text-xs text-platinum-dim">
+                          <td className="px-3 py-2 text-xs text-platinum-dim">
                             {mod.compat ?? "—"}
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-2 text-right">
                             <SellLadderCell
                               lowestSell={mod.lowestSell}
                               spread={mod.spread}
                               topSells={liveOverrides[mod.urlName]?.topSells}
                             />
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-2 text-right">
                             <PlatValue value={mod.highestBuy} className="text-platinum-dim" />
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-2 text-right">
                             <PlatValue
                               value={mod.median48h !== null ? Math.round(mod.median48h) : null}
                               className="text-platinum-dim"
                             />
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-2 text-right">
                             <VolumeCell volume={mod.volume48h} />
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-2 text-right">
                             <FreshnessCell
                               scannedAt={mod.scannedAt}
                               isLive={liveUrls.has(mod.urlName)}
                             />
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-2 text-right">
                             <div className="inline-flex items-center justify-end gap-1">
                               <CopyNameButton value={mod.itemName} />
                               <WfmLink urlName={mod.urlName} itemName={mod.itemName} />

@@ -39,9 +39,9 @@ export function HomeWorkbench({
       aria-label="Other market boards"
       className="overflow-hidden rounded border border-line/70 bg-void-raised"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/60 bg-rail px-4 py-2.5 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-rail px-3 sm:px-4">
         <div
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-wrap items-center gap-1"
           role="tablist"
           aria-label="Secondary market boards"
         >
@@ -54,17 +54,21 @@ export function HomeWorkbench({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(t.id)}
-                className={`desk-interactive min-h-9 rounded px-3 py-1.5 text-xs font-medium sm:text-sm ${
-                  active
-                    ? "bg-void-panel text-cyan"
-                    : "text-platinum-dim hover:bg-void-raised hover:text-platinum"
+                className={`desk-interactive relative h-10 px-2.5 text-xs font-medium ${
+                  active ? "text-platinum" : "text-platinum-dim hover:text-platinum"
                 }`}
               >
                 {t.label}
                 {t.id === "deals" && liveDeals.length > 0 ? (
-                  <span className="font-mono-num ml-1.5 text-xs text-teal">
+                  <span className="font-mono-num ml-1.5 text-[11px] text-teal">
                     {liveDeals.length}
                   </span>
+                ) : null}
+                {active ? (
+                  <span
+                    aria-hidden
+                    className="absolute right-2.5 bottom-0 left-2.5 h-[2px] bg-gold"
+                  />
                 ) : null}
               </button>
             );
@@ -73,10 +77,10 @@ export function HomeWorkbench({
 
         <Link
           href={activeMeta.href}
-          className="desk-interactive inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-cyan hover:text-cyan-bright"
+          className="desk-interactive inline-flex h-8 items-center gap-1 text-xs text-platinum-dim hover:text-gold"
         >
           {activeMeta.cta}
-          <ArrowRight size={13} strokeWidth={1.75} aria-hidden />
+          <ArrowRight size={12} strokeWidth={1.75} aria-hidden />
         </Link>
       </div>
 

@@ -14,10 +14,10 @@ export function FilterChip({
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
-      className={`desk-interactive inline-flex min-h-9 items-center rounded px-3 py-1 text-xs font-medium ${
+      className={`desk-interactive inline-flex h-7 items-center rounded border px-2.5 text-xs font-medium ${
         active
-          ? "bg-void-panel text-cyan"
-          : "bg-void-inset text-platinum-dim hover:bg-void-panel/70 hover:text-platinum"
+          ? "border-gold/50 bg-void-panel text-platinum"
+          : "border-transparent text-platinum-dim hover:bg-void-raised hover:text-platinum"
       }`}
     >
       {children}

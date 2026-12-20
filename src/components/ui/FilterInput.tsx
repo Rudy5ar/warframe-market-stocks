@@ -13,11 +13,11 @@ export function FilterInput({
   placeholder?: string;
 }) {
   return (
-    <div className="relative w-full max-w-xs">
+    <div className="relative w-full max-w-[240px]">
       <Search
-        size={14}
+        size={13}
         strokeWidth={1.75}
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-platinum-faint"
+        className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-platinum-faint"
         aria-hidden
       />
       <input
@@ -25,16 +25,16 @@ export function FilterInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="desk-interactive h-10 w-full rounded bg-void-inset pr-8 pl-9 text-sm text-platinum placeholder:text-platinum-faint hover:bg-void-panel/70 focus:bg-void-panel"
+        className="desk-interactive h-8 w-full rounded border border-line bg-void-inset pr-7 pl-8 text-xs text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-gold/70 focus:outline-none"
       />
       {value ? (
         <button
           type="button"
           onClick={() => onChange("")}
           aria-label="Clear filter"
-          className="desk-interactive absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-platinum-faint hover:bg-void-panel hover:text-cyan"
+          className="desk-interactive absolute top-1/2 right-1 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-platinum-faint hover:text-platinum"
         >
-          <X size={14} strokeWidth={1.75} aria-hidden />
+          <X size={13} strokeWidth={1.75} aria-hidden />
         </button>
       ) : null}
     </div>

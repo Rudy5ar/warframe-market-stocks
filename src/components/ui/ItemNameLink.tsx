@@ -14,12 +14,12 @@ export function ItemNameLink({
   orphan?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <ItemPreviewThumb urlName={urlName} itemName={name} thumb={thumb} size={34} />
+    <div className="flex min-w-0 items-center gap-2.5">
+      <ItemPreviewThumb urlName={urlName} itemName={name} thumb={thumb} size={26} />
       <Link
         href={`/items/${urlName}`}
         prefetch={false}
-        className="desk-interactive flex min-w-0 flex-col text-platinum hover:text-cyan"
+        className="desk-interactive flex min-w-0 flex-col text-platinum hover:text-gold"
       >
         <span className="truncate font-medium">{name}</span>
         {orphan ? (
