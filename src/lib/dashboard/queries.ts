@@ -1,9 +1,12 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+
 import { DEFAULT_SPREAD_THRESHOLDS } from "@/lib/market";
 import { createServiceClient, createUserClient } from "@/lib/supabase/server";
 import { buildWfmWhisper, getLiveDucatFeed, getLiveRecentOrders } from "@/lib/wfm/live";
 
+import { getCachedCatalogItems } from "./catalogCache";
 import { SYNDICATES, findSyndicateMod } from "./syndicates";
 import type { SyndicateModEntry } from "./syndicates";
 import type {
@@ -34,23 +37,17 @@ function opportunityThresholds() {
 }
 
 async function fetchItemNamesByUrlName(
-  supabase: ReturnType<typeof createServiceClient>,
   urlNames: string[],
 ): Promise<Map<string, { itemName: string; thumb: string | null }>> {
   const map = new Map<string, { itemName: string; thumb: string | null }>();
   if (urlNames.length === 0) return map;
 
-  const { data, error } = await supabase
-    .from("items")
-    .select("url_name, item_name, thumb")
-    .in("url_name", urlNames);
-
-  if (error) {
-    throw new Error(`Failed to load items for lookup: ${error.message}`);
-  }
-
-  for (const row of data ?? []) {
-    map.set(row.url_name, { itemName: row.item_name, thumb: row.thumb });
+  const wanted = new Set(urlNames);
+  const catalogItems = await getCachedCatalogItems();
+  for (const row of catalogItems) {
+    if (wanted.has(row.url_name)) {
+      map.set(row.url_name, { itemName: row.item_name, thumb: row.thumb });
+    }
   }
 
   return map;
@@ -77,10 +74,7 @@ export async function getTopOpportunities(
   }
 
   const rows = data ?? [];
-  const itemsByUrlName = await fetchItemNamesByUrlName(
-    supabase,
-    rows.map((row) => row.url_name),
-  );
+  const itemsByUrlName = await fetchItemNamesByUrlName(rows.map((row) => row.url_name));
 
   return rows.map((row) => ({
     urlName: row.url_name,
@@ -109,10 +103,7 @@ export async function getRecentAlerts(limit = 20): Promise<AlertRow[]> {
   }
 
   const rows = data ?? [];
-  const itemsByUrlName = await fetchItemNamesByUrlName(
-    supabase,
-    rows.map((row) => row.url_name),
-  );
+  const itemsByUrlName = await fetchItemNamesByUrlName(rows.map((row) => row.url_name));
 
   return rows.map((row) => ({
     id: row.id,
@@ -146,7 +137,7 @@ export async function getWatchlist(): Promise<WatchlistRow[]> {
   const urlNames = rows.map((row) => row.url_name);
   const catalog = createServiceClient();
 
-  const itemsByUrlName = await fetchItemNamesByUrlName(catalog, urlNames);
+  const itemsByUrlName = await fetchItemNamesByUrlName(urlNames);
 
   const { data: snapshots, error: snapshotsError } =
     urlNames.length === 0
@@ -227,8 +218,6 @@ export async function getScanStatus(): Promise<ScanStatusSummary> {
   };
 }
 
-const ITEMS_PAGE_SIZE = 1000;
-
 interface MatchedSyndicateMod {
   urlName: string;
   itemName: string;
@@ -238,31 +227,19 @@ interface MatchedSyndicateMod {
 
 export async function getSyndicateAugments(): Promise<SyndicateSection[]> {
   const supabase = createServiceClient();
+  const catalogItems = await getCachedCatalogItems();
 
   const matched: MatchedSyndicateMod[] = [];
-  let pageOffset = 0;
-  for (;;) {
-    const { data, error } = await supabase
-      .from("items")
-      .select("url_name, item_name, thumb")
-      .order("url_name", { ascending: true })
-      .range(pageOffset, pageOffset + ITEMS_PAGE_SIZE - 1);
-    if (error) {
-      throw new Error(`getSyndicateAugments: ${error.message}`);
+  for (const item of catalogItems) {
+    const entry = findSyndicateMod(item.item_name);
+    if (entry) {
+      matched.push({
+        urlName: item.url_name,
+        itemName: item.item_name,
+        thumb: item.thumb,
+        entry,
+      });
     }
-    for (const item of data ?? []) {
-      const entry = findSyndicateMod(item.item_name);
-      if (entry) {
-        matched.push({
-          urlName: item.url_name,
-          itemName: item.item_name,
-          thumb: item.thumb,
-          entry,
-        });
-      }
-    }
-    if (!data || data.length < ITEMS_PAGE_SIZE) break;
-    pageOffset += ITEMS_PAGE_SIZE;
   }
 
   const urlNames = matched.map((mod) => mod.urlName);
@@ -271,7 +248,7 @@ export async function getSyndicateAugments(): Promise<SyndicateSection[]> {
       ? { data: [], error: null }
       : await supabase
           .from("item_snapshots")
-          .select("url_name, lowest_sell, highest_buy, spread, roi_pct, scanned_at")
+          .select("url_name, lowest_sell, highest_buy, median_48h, volume_48h, spread, roi_pct, scanned_at")
           .in("url_name", urlNames);
   if (snapshotsError) {
     throw new Error(`getSyndicateAugments: ${snapshotsError.message}`);
@@ -291,6 +268,8 @@ export async function getSyndicateAugments(): Promise<SyndicateSection[]> {
           thumb: mod.thumb,
           lowestSell: snapshot?.lowest_sell ?? null,
           highestBuy: snapshot?.highest_buy ?? null,
+          median48h: snapshot?.median_48h ?? null,
+          volume48h: snapshot?.volume_48h ?? null,
           spread: snapshot?.spread ?? null,
           roiPct: snapshot?.roi_pct ?? null,
           scannedAt: snapshot?.scanned_at ?? null,
@@ -298,7 +277,9 @@ export async function getSyndicateAugments(): Promise<SyndicateSection[]> {
       })
       .sort(
         (a, b) =>
-          (b.lowestSell ?? -1) - (a.lowestSell ?? -1) || a.itemName.localeCompare(b.itemName),
+          (b.lowestSell ?? -1) - (a.lowestSell ?? -1) ||
+          (b.volume48h ?? -1) - (a.volume48h ?? -1) ||
+          a.itemName.localeCompare(b.itemName),
       );
 
     return {
@@ -314,34 +295,30 @@ export async function getItemDetail(urlName: string): Promise<ItemDetail | null>
   const normalized = urlName.trim().toLowerCase();
   if (!normalized) return null;
 
-  const [itemResult, snapshotResult, historyResult, watchlistResult, alertsResult] =
-    await Promise.all([
-      supabase
-        .from("items")
-        .select("url_name, item_name, thumb")
-        .eq("url_name", normalized)
-        .maybeSingle(),
-      supabase
-        .from("item_snapshots")
-        .select("lowest_sell, highest_buy, spread, roi_pct, median_48h, volume_48h, scanned_at")
-        .eq("url_name", normalized)
-        .maybeSingle(),
-      supabase
-        .from("item_snapshot_history")
-        .select("scanned_at, lowest_sell, highest_buy, spread, roi_pct, median_48h, volume_48h")
-        .eq("url_name", normalized)
-        .order("scanned_at", { ascending: false })
-        .limit(50),
-      createUserClient().then((userClient) =>
-        userClient.from("watchlist").select("url_name").eq("url_name", normalized).maybeSingle(),
-      ),
-      supabase
-        .from("alerts")
-        .select("id, type, url_name, payload, alert_day, created_at")
-        .eq("url_name", normalized)
-        .order("created_at", { ascending: false })
-        .limit(20),
-    ]);
+  const [itemResult, snapshotResult, historyResult, alertsResult] = await Promise.all([
+    supabase
+      .from("items")
+      .select("url_name, item_name, thumb")
+      .eq("url_name", normalized)
+      .maybeSingle(),
+    supabase
+      .from("item_snapshots")
+      .select("lowest_sell, highest_buy, spread, roi_pct, median_48h, volume_48h, scanned_at")
+      .eq("url_name", normalized)
+      .maybeSingle(),
+    supabase
+      .from("item_snapshot_history")
+      .select("scanned_at, lowest_sell, highest_buy, spread, roi_pct, median_48h, volume_48h")
+      .eq("url_name", normalized)
+      .order("scanned_at", { ascending: false })
+      .limit(50),
+    supabase
+      .from("alerts")
+      .select("id, type, url_name, payload, alert_day, created_at")
+      .eq("url_name", normalized)
+      .order("created_at", { ascending: false })
+      .limit(20),
+  ]);
 
   if (itemResult.error) throw new Error(`getItemDetail: ${itemResult.error.message}`);
   if (snapshotResult.error) throw new Error(`getItemDetail: ${snapshotResult.error.message}`);
@@ -351,7 +328,7 @@ export async function getItemDetail(urlName: string): Promise<ItemDetail | null>
   const item = itemResult.data;
   const snapshot = snapshotResult.data;
 
-  if (!item && !snapshot && !watchlistResult.data) {
+  if (!item && !snapshot) {
     return null;
   }
 
@@ -382,7 +359,7 @@ export async function getItemDetail(urlName: string): Promise<ItemDetail | null>
     itemName,
     thumb: item?.thumb ?? null,
     exists: Boolean(item),
-    isWatchlisted: Boolean(watchlistResult.data),
+    isWatchlisted: false,
     lowestSell: snapshot?.lowest_sell ?? null,
     highestBuy: snapshot?.highest_buy ?? null,
     spread: snapshot?.spread ?? null,
@@ -395,22 +372,33 @@ export async function getItemDetail(urlName: string): Promise<ItemDetail | null>
   };
 }
 
+const getScanPulseCached = unstable_cache(
+  async (): Promise<{
+    status: ScanStatusSummary["status"];
+    lastRunAt: string | null;
+  }> => {
+    const supabase = createServiceClient();
+    const { data: cursor, error } = await supabase
+      .from("scan_cursor")
+      .select("status, last_run_at")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error || !cursor) {
+      return { status: "idle", lastRunAt: null };
+    }
+
+    return { status: cursor.status, lastRunAt: cursor.last_run_at };
+  },
+  ["scan-pulse-v1"],
+  { revalidate: 60 },
+);
+
 export async function getScanPulse(): Promise<{
   status: ScanStatusSummary["status"];
   lastRunAt: string | null;
 }> {
-  const supabase = createServiceClient();
-  const { data: cursor, error } = await supabase
-    .from("scan_cursor")
-    .select("status, last_run_at")
-    .eq("id", 1)
-    .maybeSingle();
-
-  if (error || !cursor) {
-    return { status: "idle", lastRunAt: null };
-  }
-
-  return { status: cursor.status, lastRunAt: cursor.last_run_at };
+  return getScanPulseCached();
 }
 
 export function sanitizeCatalogQuery(raw: string): string {
@@ -470,6 +458,20 @@ export async function fetchSparklines(urlNames: string[]): Promise<Map<string, n
   return map;
 }
 
+function isRankSkewedDealItem(tags: string[], itemName: string): boolean {
+  for (const tag of tags) {
+    if (
+      tag === "arcane_enhancement" ||
+      tag === "legendary" ||
+      tag === "riven" ||
+      tag === "relic"
+    ) {
+      return true;
+    }
+  }
+  return /^(Primed|Archon|Galvanized|Umbral|Amalgam)\s/i.test(itemName);
+}
+
 export async function getLiveRecentDeals(limit = 40, minVolume = 5): Promise<DealRow[]> {
   const [recentOrders, ducatFeed] = await Promise.all([
     getLiveRecentOrders(),
@@ -477,27 +479,33 @@ export async function getLiveRecentDeals(limit = 40, minVolume = 5): Promise<Dea
   ]);
 
   const ingameSells = recentOrders.filter(
-    (order) => order.type === "sell" && order.user.status === "ingame" && order.platinum >= 3,
+    (order) =>
+      order.type === "sell" &&
+      order.user.status === "ingame" &&
+      order.platinum >= 3 &&
+      (order.rank === null || order.rank === 0),
   );
   if (ingameSells.length === 0) return [];
 
-  const itemIds = [...new Set(ingameSells.map((order) => order.itemId))];
+  const itemIdSet = new Set(ingameSells.map((order) => order.itemId));
+  const catalogItems = await getCachedCatalogItems();
+  const itemById = new Map<
+    string,
+    { urlName: string; itemName: string; thumb: string | null; tags: string[] }
+  >();
+  for (const row of catalogItems) {
+    if (itemIdSet.has(row.id)) {
+      itemById.set(row.id, {
+        urlName: row.url_name,
+        itemName: row.item_name,
+        thumb: row.thumb,
+        tags: row.tags,
+      });
+    }
+  }
+
   const supabase = createServiceClient();
-
-  const { data: itemRows, error: itemsError } = await supabase
-    .from("items")
-    .select("id, url_name, item_name, thumb")
-    .in("id", itemIds);
-  if (itemsError) return [];
-
-  const itemById = new Map(
-    (itemRows ?? []).map((row) => [
-      row.id,
-      { urlName: row.url_name, itemName: row.item_name, thumb: row.thumb },
-    ]),
-  );
-
-  const urlNames = [...new Set((itemRows ?? []).map((row) => row.url_name))];
+  const urlNames = [...new Set([...itemById.values()].map((item) => item.urlName))];
   const { data: snapRows } =
     urlNames.length > 0
       ? await supabase
@@ -512,7 +520,7 @@ export async function getLiveRecentDeals(limit = 40, minVolume = 5): Promise<Dea
 
   for (const order of ingameSells) {
     const item = itemById.get(order.itemId);
-    if (!item) continue;
+    if (!item || isRankSkewedDealItem(item.tags, item.itemName)) continue;
 
     const unitPrice = Math.round(order.platinum / order.perTrade);
     if (unitPrice < 3) continue;
@@ -595,10 +603,7 @@ export async function getMarketDeals(
 
     if (error) throw new Error(`getMarketDeals: ${error.message}`);
     const rows = data ?? [];
-    const items = await fetchItemNamesByUrlName(
-      supabase,
-      rows.map((r) => r.url_name),
-    );
+    const items = await fetchItemNamesByUrlName(rows.map((r) => r.url_name));
     return rows.map((row) => {
       const lowest = row.lowest_sell ?? 0;
       const med = row.median_48h;
@@ -622,16 +627,21 @@ export async function getMarketDeals(
     });
   }
 
-  const { data, error } = await supabase
-    .from("item_snapshots")
-    .select("url_name, lowest_sell, median_48h, spread, roi_pct, volume_48h, scanned_at")
-    .gte("volume_48h", minVolume)
-    .gte("lowest_sell", mode === "cheap" ? 3 : 10)
-    .gte("median_48h", 5)
-    .order("volume_48h", { ascending: false })
-    .limit(500);
+  const [catalogItems, { data, error }] = await Promise.all([
+    getCachedCatalogItems(),
+    supabase
+      .from("item_snapshots")
+      .select("url_name, lowest_sell, median_48h, spread, roi_pct, volume_48h, scanned_at")
+      .gte("volume_48h", minVolume)
+      .gte("lowest_sell", mode === "cheap" ? 3 : 10)
+      .gte("median_48h", 5)
+      .order("volume_48h", { ascending: false })
+      .limit(500),
+  ]);
 
   if (error) throw new Error(`getMarketDeals: ${error.message}`);
+
+  const catalogByUrl = new Map(catalogItems.map((item) => [item.url_name, item]));
 
   const scored: Array<{
     row: NonNullable<typeof data>[number];
@@ -641,6 +651,9 @@ export async function getMarketDeals(
   }> = [];
 
   for (const row of data ?? []) {
+    const meta = catalogByUrl.get(row.url_name);
+    if (meta && isRankSkewedDealItem(meta.tags, meta.item_name)) continue;
+
     const lowest = row.lowest_sell;
     const med = row.median_48h;
     const vol = row.volume_48h ?? 0;
@@ -651,7 +664,6 @@ export async function getMarketDeals(
     const diffPct = Math.round(ratio * 100);
 
     if (mode === "cheap") {
-      // Cap at -65% to exclude Rank-0 vs Max-Rank Arcane/Mod mismatches in 48h stats.
       if (ratio <= -0.12 && ratio >= -0.65 && med - lowest >= 3) {
         const discount = Math.abs(ratio);
         const score = discount * Math.log10(vol + 3) * (1 + Math.min(25, med - lowest) / 40);
@@ -665,16 +677,12 @@ export async function getMarketDeals(
 
   scored.sort((a, b) => b.score - a.score);
   const top = scored.slice(0, limit);
-  const items = await fetchItemNamesByUrlName(
-    supabase,
-    top.map((entry) => entry.row.url_name),
-  );
 
   return top.map(({ row, diffPlat, diffPct }) => {
-    const meta = items.get(row.url_name);
+    const meta = catalogByUrl.get(row.url_name);
     return {
       urlName: row.url_name,
-      itemName: meta?.itemName ?? row.url_name,
+      itemName: meta?.item_name ?? row.url_name,
       thumb: meta?.thumb ?? null,
       lowestSell: row.lowest_sell ?? 0,
       median48h: row.median_48h,

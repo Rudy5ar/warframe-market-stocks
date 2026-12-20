@@ -45,3 +45,5 @@ yarn-error.log*
 # keep next-env.d.ts tracked
 !next-env.d.ts
 supabase/.temp/
+.impeccable/
+

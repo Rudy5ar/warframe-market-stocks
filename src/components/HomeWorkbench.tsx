@@ -4,109 +4,46 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { CopyWhisperButton } from "@/components/ui/CopyWhisperButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ItemNameLink } from "@/components/ui/ItemNameLink";
 import { DucatValue, PlatValue } from "@/components/ui/PlatValue";
-import { RecBadge } from "@/components/ui/RecBadge";
 import { WfmLink } from "@/components/ui/WfmLink";
-import type {
-  DucatBoardRow,
-  MarketableModRow,
-  ModStashRow,
-  RelicBoardRow,
-  SyndicateSection,
-} from "@/lib/dashboard/types";
+import type { DealRow, DucatBoardRow, RelicBoardRow } from "@/lib/dashboard/types";
+import { formatPlatinum, formatRelativeTime } from "@/lib/format";
 
-type BenchTab = "syndicates" | "ducats" | "relics" | "mods";
+type BenchTab = "ducats" | "relics" | "deals";
 
 const TABS: Array<{ id: BenchTab; label: string; href: string; cta: string }> = [
-  { id: "syndicates", label: "Syndicates (25k)", href: "/syndicates", cta: "Full Syndicate board" },
   { id: "ducats", label: "Baro Ducats", href: "/ducats", cta: "Full Ducats board" },
   { id: "relics", label: "Unvaulted Relics", href: "/relics", cta: "All Relics" },
-  { id: "mods", label: "Don't Dissolve", href: "/mods", cta: "Manage Mod Stash" },
+  { id: "deals", label: "Live Deals", href: "/flips", cta: "All Deals" },
 ];
 
 export function HomeWorkbench({
-  syndicates,
   ducatJunk,
   ducatSell,
   relics,
-  stashListMods,
-  fodderMods,
-  signedIn,
+  liveDeals,
 }: {
-  syndicates: SyndicateSection[];
   ducatJunk: DucatBoardRow[];
   ducatSell: DucatBoardRow[];
   relics: RelicBoardRow[];
-  stashListMods: ModStashRow[];
-  fodderMods: MarketableModRow[];
-  signedIn: boolean;
+  liveDeals: DealRow[];
 }) {
-  const [tab, setTab] = useState<BenchTab>("syndicates");
-  const [selectedSyn, setSelectedSyn] = useState<string>("all");
-
+  const [tab, setTab] = useState<BenchTab>("ducats");
   const activeMeta = TABS.find((t) => t.id === tab) ?? TABS[0];
 
-  const syndicateMods = (() => {
-    if (selectedSyn !== "all") {
-      const section = syndicates.find((s) => s.syndicate === selectedSyn);
-      return (section?.mods ?? []).slice(0, 10).map((mod) => ({
-        ...mod,
-        syndicateLabel: section?.syndicate ?? "",
-      }));
-    }
-
-    const byUrl = new Map<
-      string,
-      {
-        urlName: string;
-        itemName: string;
-        compat: string | null;
-        thumb: string | null;
-        lowestSell: number | null;
-        syndicates: string[];
-      }
-    >();
-
-    for (const section of syndicates) {
-      for (const mod of section.mods) {
-        if (mod.lowestSell === null) continue;
-        const existing = byUrl.get(mod.urlName);
-        if (existing) {
-          existing.syndicates.push(section.syndicate);
-        } else {
-          byUrl.set(mod.urlName, {
-            urlName: mod.urlName,
-            itemName: mod.itemName,
-            compat: mod.compat,
-            thumb: mod.thumb,
-            lowestSell: mod.lowestSell,
-            syndicates: [section.syndicate],
-          });
-        }
-      }
-    }
-
-    return [...byUrl.values()]
-      .sort((a, b) => (b.lowestSell ?? -1) - (a.lowestSell ?? -1))
-      .slice(0, 6)
-      .map((entry) => ({
-        urlName: entry.urlName,
-        itemName: entry.itemName,
-        compat: entry.compat,
-        thumb: entry.thumb,
-        lowestSell: entry.lowestSell,
-        syndicateLabel: entry.syndicates.join(" · "),
-      }));
-  })();
-
   return (
-    <section className="overflow-hidden rounded border border-line/70 bg-void-raised">
+    <section
+      aria-label="Other market boards"
+      className="overflow-hidden rounded border border-line/70 bg-void-raised"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/60 bg-rail px-4 py-2.5 sm:px-5">
         <div
           className="flex flex-wrap items-center gap-1.5"
           role="tablist"
-          aria-label="Farming workbench"
+          aria-label="Secondary market boards"
         >
           {TABS.map((t) => {
             const active = t.id === tab;
@@ -124,6 +61,11 @@ export function HomeWorkbench({
                 }`}
               >
                 {t.label}
+                {t.id === "deals" && liveDeals.length > 0 ? (
+                  <span className="font-mono-num ml-1.5 text-xs text-teal">
+                    {liveDeals.length}
+                  </span>
+                ) : null}
               </button>
             );
           })}
@@ -137,128 +79,6 @@ export function HomeWorkbench({
           <ArrowRight size={13} strokeWidth={1.75} aria-hidden />
         </Link>
       </div>
-
-      {tab === "syndicates" ? (
-        <div className="flex flex-col">
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-line/50 bg-void-inset/50 px-4 py-2.5 sm:px-5">
-            <button
-              type="button"
-              onClick={() => setSelectedSyn("all")}
-              className={`desk-interactive min-h-8 rounded px-2.5 py-1 text-xs font-medium ${
-                selectedSyn === "all"
-                  ? "bg-void-panel text-cyan"
-                  : "bg-void-raised text-platinum-dim hover:bg-void-panel/70 hover:text-platinum"
-              }`}
-            >
-              All 6
-            </button>
-            {syndicates.map((section) => {
-              const active = selectedSyn === section.syndicate;
-              return (
-                <button
-                  key={section.syndicate}
-                  type="button"
-                  onClick={() => setSelectedSyn(section.syndicate)}
-                  className={`desk-interactive min-h-8 rounded px-2.5 py-1 text-xs font-medium ${
-                    active
-                      ? "bg-void-panel text-cyan"
-                      : "bg-void-raised text-platinum-dim hover:bg-void-panel/70 hover:text-platinum"
-                  }`}
-                >
-                  {section.syndicate}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid divide-y divide-line/50 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-            <div className="flex min-w-0 flex-col divide-y divide-line/40 px-4 sm:px-5">
-              {selectedSyn === "all" ? (
-                <div className="label-1 py-3">Best 25k standing cash-ins</div>
-              ) : null}
-              {syndicateMods.slice(0, 5).map((mod) => (
-                <div
-                  key={`${mod.urlName}-${mod.syndicateLabel}`}
-                  className="flex min-w-0 items-center justify-between gap-3 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <ItemNameLink urlName={mod.urlName} name={mod.itemName} thumb={mod.thumb} />
-                    <p className="caption-1 mt-0.5 truncate pl-12">
-                      {mod.compat ? `${mod.compat} · ` : ""}
-                      {mod.syndicateLabel}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <PlatValue
-                      value={mod.lowestSell}
-                      className="text-sm font-semibold text-platinum"
-                    />
-                    <WfmLink urlName={mod.urlName} itemName={mod.itemName} />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {selectedSyn === "all" ? (
-              <div className="flex min-w-0 flex-col divide-y divide-line/40 px-4 sm:px-5">
-                <div className="flex items-center justify-between py-3">
-                  <span className="label-1 text-gold">Baro Ducats split</span>
-                  <Link href="/ducats" className="text-xs font-semibold text-cyan hover:underline">
-                    All tiers →
-                  </Link>
-                </div>
-                {[...ducatJunk.slice(0, 3), ...ducatSell.slice(0, 2)].map((row) => (
-                  <div
-                    key={row.urlName}
-                    className="flex min-w-0 items-center justify-between gap-3 py-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <ItemNameLink urlName={row.urlName} name={row.itemName} thumb={row.thumb} />
-                      <div className="caption-1 mt-0.5 flex items-center gap-2 pl-12">
-                        <DucatValue value={row.ducats} className="text-gold" />
-                        <span>·</span>
-                        <PlatValue value={row.lowestSell} />
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="font-mono-num text-xs font-semibold text-platinum">
-                        {row.ducatsPerPlat !== null ? `${row.ducatsPerPlat.toFixed(1)} d/p` : "—"}
-                      </span>
-                      <span className="hidden sm:inline-block">
-                        <RecBadge recommendation={row.recommendation} />
-                      </span>
-                      <WfmLink urlName={row.urlName} itemName={row.itemName} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="flex min-w-0 flex-col divide-y divide-line/40 px-4 sm:px-5">
-                {syndicateMods.slice(5, 10).map((mod) => (
-                  <div
-                    key={`${mod.urlName}-${mod.syndicateLabel}`}
-                    className="flex min-w-0 items-center justify-between gap-3 py-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <ItemNameLink urlName={mod.urlName} name={mod.itemName} thumb={mod.thumb} />
-                      <p className="caption-1 mt-0.5 truncate pl-12">
-                        {mod.compat ?? mod.syndicateLabel}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <PlatValue
-                        value={mod.lowestSell}
-                        className="rounded bg-void-panel px-2 py-1 text-xs font-semibold text-platinum"
-                      />
-                      <WfmLink urlName={mod.urlName} itemName={mod.itemName} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      ) : null}
 
       {tab === "ducats" ? (
         <div className="grid divide-y divide-line/50 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
@@ -284,7 +104,7 @@ export function HomeWorkbench({
             ))}
           </div>
 
-          <div className="flex flex-col divide-y divide-line/60 px-4 sm:px-5">
+          <div className="flex flex-col divide-y divide-line/40 px-4 sm:px-5">
             <div className="label-1 py-3 text-gold">Keep to sell for plat (&lt; 8 d/p)</div>
             {ducatSell.slice(0, 6).map((row) => (
               <div key={row.urlName} className="flex items-center justify-between gap-3 py-3">
@@ -337,67 +157,52 @@ export function HomeWorkbench({
         </div>
       ) : null}
 
-      {tab === "mods" ? (
-        <div className="grid divide-y divide-line/50 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-          <div className="flex flex-col divide-y divide-line/40 px-4 sm:px-5">
-            <div className="label-1 py-3">Your mod stash (worth listing)</div>
-            {stashListMods.length === 0 ? (
-              <div className="body-1 py-6">
-                {signedIn ? (
-                  <>
-                    No stash mods worth listing yet.{" "}
-                    <Link href="/mods" className="font-semibold text-cyan hover:underline">
-                      Add excess mods →
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link href="/login?next=/mods" className="font-semibold text-cyan hover:underline">
-                      Sign in
-                    </Link>{" "}
-                    to track excess mods and see what to list vs dissolve.
-                  </>
-                )}
-              </div>
-            ) : (
-              stashListMods.map((mod) => (
-                <div key={mod.urlName} className="flex items-center justify-between gap-3 py-3">
+      {tab === "deals" ? (
+        <div className="p-4 sm:p-5">
+          {liveDeals.length === 0 ? (
+            <EmptyState>
+              No verified underpriced Prime/base listings posted in the last minute.{" "}
+              <Link href="/flips?mode=cheap" className="font-semibold text-cyan hover:underline">
+                Browse 48h catalog discounts →
+              </Link>
+            </EmptyState>
+          ) : (
+            <div className="flex flex-col divide-y divide-line/40">
+              {liveDeals.slice(0, 6).map((deal) => (
+                <div
+                  key={`${deal.urlName}-${deal.sellerName ?? ""}`}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                >
                   <div className="min-w-0 flex-1">
-                    <ItemNameLink
-                      urlName={mod.urlName}
-                      name={mod.itemName ?? mod.urlName}
-                      thumb={mod.thumb}
-                    />
+                    <ItemNameLink urlName={deal.urlName} name={deal.itemName} thumb={deal.thumb} />
                     <p className="font-mono-num caption-1 mt-0.5 pl-12">
-                      Qty {mod.quantity} · {mod.endo ?? "—"} endo if dissolved
+                      {deal.median48h !== null
+                        ? `avg ${formatPlatinum(Math.round(deal.median48h))} · `
+                        : ""}
+                      {deal.volume48h} vol · {formatRelativeTime(deal.scannedAt)}
+                      {deal.sellerName ? ` · ${deal.sellerName}` : ""}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <PlatValue value={mod.lowestSell} className="text-sm font-semibold text-platinum" />
-                    <WfmLink urlName={mod.urlName} itemName={mod.itemName ?? mod.urlName} />
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <div className="text-right">
+                      <PlatValue
+                        value={deal.lowestSell}
+                        className="text-sm font-semibold text-gold"
+                      />
+                      {deal.diffPct !== null ? (
+                        <div className="font-mono-num text-xs font-medium text-teal">
+                          {deal.diffPct}%
+                        </div>
+                      ) : null}
+                    </div>
+                    {deal.whisper ? <CopyWhisperButton whisper={deal.whisper} compact /> : null}
+                    <WfmLink urlName={deal.urlName} itemName={deal.itemName} />
                   </div>
                 </div>
-              ))
-            )}
-          </div>
-
-          <div className="flex flex-col divide-y divide-line/60 px-4 sm:px-5">
-            <div className="label-1 py-3">Casual rare drops worth listing</div>
-            {fodderMods.slice(0, 6).map((mod) => (
-              <div key={mod.urlName} className="flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <ItemNameLink urlName={mod.urlName} name={mod.itemName} thumb={mod.thumb} />
-                  <p className="font-mono-num caption-1 mt-0.5 pl-12">
-                    {mod.rarity ?? "Mod"} · {mod.endo ?? "—"} endo
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <PlatValue value={mod.lowestSell} className="text-sm font-semibold text-platinum" />
-                  <WfmLink urlName={mod.urlName} itemName={mod.itemName} />
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       ) : null}
     </section>

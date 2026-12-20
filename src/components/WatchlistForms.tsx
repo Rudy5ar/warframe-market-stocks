@@ -102,9 +102,11 @@ function ToggleSubmitButton({ isWatchlisted }: { isWatchlisted: boolean }) {
 export function WatchlistToggleButton({
   urlName,
   isWatchlisted,
+  onToggled,
 }: {
   urlName: string;
   isWatchlisted: boolean;
+  onToggled?: (next: boolean) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
 
@@ -115,12 +117,15 @@ export function WatchlistToggleButton({
           setError(null);
           if (isWatchlisted) {
             await removeWatchlistItem(formData);
+            onToggled?.(false);
             return;
           }
           const result = await addWatchlistItem(formData);
           if (result.error) {
             setError(result.error);
+            return;
           }
+          onToggled?.(true);
         }}
       >
         <input type="hidden" name="urlName" value={urlName} />

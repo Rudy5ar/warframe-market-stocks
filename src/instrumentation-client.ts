@@ -4,5 +4,6 @@ initBotId({
   protect: [
     { path: "/signup", method: "POST" },
     { path: "/forgot-password", method: "POST" },
+    { path: "/api/syndicates/verify", method: "POST" },
   ],
 });

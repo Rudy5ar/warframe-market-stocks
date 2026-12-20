@@ -4,10 +4,20 @@ export const PRICE_DROP_RATIO = 0.85;
 
 export const DEFAULT_MIN_SNIPE_VOLUME = 5;
 
+export function filterBaseRankStatEntries(
+  entries: WfmItemStatistics["statistics_closed"]["48hours"],
+) {
+  const active = entries.filter((entry) => entry.volume > 0);
+  const hasRankDimension = active.some((entry) => typeof entry.mod_rank === "number");
+  if (!hasRankDimension) return active;
+
+  // Prefer Rank-0 stats so max-rank trades (e.g. R10 Primed mods, R5 Arcanes) never inflate unranked medians.
+  const rankZero = active.filter((entry) => entry.mod_rank === 0);
+  return rankZero.length > 0 ? rankZero : active;
+}
+
 export function computeMedian48h(statistics: WfmItemStatistics): number | null {
-  const activePoints = statistics.statistics_closed["48hours"].filter(
-    (entry) => entry.volume > 0,
-  );
+  const activePoints = filterBaseRankStatEntries(statistics.statistics_closed["48hours"]);
 
   if (activePoints.length === 0) {
     return null;
@@ -19,6 +29,11 @@ export function computeMedian48h(statistics: WfmItemStatistics): number | null {
   return medians.length % 2 === 0
     ? (medians[mid - 1] + medians[mid]) / 2
     : medians[mid];
+}
+
+export function computeVolume48h(statistics: WfmItemStatistics): number {
+  const activePoints = filterBaseRankStatEntries(statistics.statistics_closed["48hours"]);
+  return activePoints.reduce((sum, entry) => sum + entry.volume, 0);
 }
 
 export interface PriceDropOptions {

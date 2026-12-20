@@ -31,7 +31,7 @@ async function handleSyndicateRefresh(request: Request): Promise<NextResponse> {
   try {
     const supabase = createServiceClient();
     const limit = parseBatchLimit(request);
-    const syndicateItems = await loadSyndicateCatalogItems(supabase);
+    const syndicateItems = await loadSyndicateCatalogItems();
 
     if (syndicateItems.length === 0) {
       return NextResponse.json({

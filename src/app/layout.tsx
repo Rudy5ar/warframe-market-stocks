@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Barlow, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 
 import { SiteHeader } from "@/components/SiteHeader";
@@ -65,10 +66,29 @@ export default function RootLayout({
           <SiteHeader />
           <main
             id="main-content"
-            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
+            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8"
           >
             {children}
           </main>
+          <footer className="border-t border-line/50 bg-void-inset">
+            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-platinum-faint sm:px-6 lg:px-8">
+              <span>Tenno Desk · Warframe.market PC</span>
+              <nav aria-label="Secondary" className="flex flex-wrap items-center gap-4">
+                <Link href="/syndicates" className="hover:text-cyan">
+                  All Syndicates
+                </Link>
+                <Link href="/watchlist" className="hover:text-cyan">
+                  Watchlist
+                </Link>
+                <Link href="/alerts" className="hover:text-cyan">
+                  Alerts
+                </Link>
+                <Link href="/status" className="hover:text-cyan">
+                  Scan status
+                </Link>
+              </nav>
+            </div>
+          </footer>
         </div>
       </body>
     </html>

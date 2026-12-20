@@ -3,6 +3,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getLiveDucatFeed } from "@/lib/wfm/live";
 
+import { getCachedCatalogItems } from "./catalogCache";
 import {
   DUCAT_CATALOG,
   ducatsPerPlat,
@@ -16,29 +17,15 @@ export type { DucatBoardRow, DucatSort };
 async function loadAllItemMetaById(): Promise<
   Map<string, { urlName: string; itemName: string; thumb: string | null }>
 > {
-  const supabase = createServiceClient();
+  const catalogItems = await getCachedCatalogItems();
   const map = new Map<string, { urlName: string; itemName: string; thumb: string | null }>();
-  const PAGE = 1000;
-  let offset = 0;
-
-  for (;;) {
-    const { data, error } = await supabase
-      .from("items")
-      .select("id, url_name, item_name, thumb")
-      .order("id", { ascending: true })
-      .range(offset, offset + PAGE - 1);
-    if (error) throw new Error(`getDucatBoard: ${error.message}`);
-    for (const row of data ?? []) {
-      map.set(row.id, {
-        urlName: row.url_name,
-        itemName: row.item_name,
-        thumb: row.thumb,
-      });
-    }
-    if (!data || data.length < PAGE) break;
-    offset += PAGE;
+  for (const row of catalogItems) {
+    map.set(row.id, {
+      urlName: row.url_name,
+      itemName: row.item_name,
+      thumb: row.thumb,
+    });
   }
-
   return map;
 }
 
@@ -68,11 +55,7 @@ function sortDucatRows(rows: DucatBoardRow[], sort: DucatSort): void {
   }
 }
 
-export async function getDucatBoard(
-  sort: DucatSort = "ducats_per_plat",
-  limit = 150,
-  tier: number | null = null,
-): Promise<DucatBoardRow[]> {
+async function buildAllDucatRows(tier: number | null = null): Promise<DucatBoardRow[]> {
   const [liveFeed, itemsById] = await Promise.all([getLiveDucatFeed(), loadAllItemMetaById()]);
 
   // Primary path: 1-call live WFM /v1/tools/ducats feed (all ~757 Prime items, cached 15m).
@@ -97,8 +80,7 @@ export async function getDucatBoard(
         recommendation: recommendDucatAction(price, entry.ducats),
       });
     }
-    sortDucatRows(rows, sort);
-    return rows.slice(0, limit);
+    return rows;
   }
 
   // Fallback path: local DB snapshots if WFM /tools/ducats is temporarily unreachable.
@@ -129,7 +111,7 @@ export async function getDucatBoard(
     }
   }
 
-  const rows: DucatBoardRow[] = entries.map((entry) => {
+  return entries.map((entry) => {
     const item = itemsByUrl.get(entry.urlName);
     const snapshot = snapshotsByUrl.get(entry.urlName);
     const lowestSell = snapshot?.lowest_sell ?? null;
@@ -146,9 +128,31 @@ export async function getDucatBoard(
       recommendation: recommendDucatAction(lowestSell, entry.ducats),
     };
   });
+}
 
+export async function getDucatBoard(
+  sort: DucatSort = "ducats_per_plat",
+  limit = 150,
+  tier: number | null = null,
+): Promise<DucatBoardRow[]> {
+  const rows = await buildAllDucatRows(tier);
   sortDucatRows(rows, sort);
   return rows.slice(0, limit);
+}
+
+export async function getDucatBoardSplit(limit = 8): Promise<{
+  junk: DucatBoardRow[];
+  sell: DucatBoardRow[];
+}> {
+  const rows = await buildAllDucatRows(null);
+  const junk = [...rows];
+  sortDucatRows(junk, "ducats_per_plat");
+  const sell = [...rows];
+  sortDucatRows(sell, "sell_plat");
+  return {
+    junk: junk.slice(0, limit),
+    sell: sell.slice(0, limit),
+  };
 }
 
 export function getAllDucatUrlNames(): string[] {

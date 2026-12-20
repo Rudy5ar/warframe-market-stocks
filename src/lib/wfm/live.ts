@@ -199,6 +199,61 @@ export async function getLiveTopOrders(slug: string): Promise<LiveTopOrdersResul
   }
 }
 
+export interface LiveOrderMetrics {
+  lowestSell: number | null;
+  nextSell: number | null;
+  highestBuy: number | null;
+  spread: number | null;
+  roiPct: number | null;
+}
+
+/**
+ * Shared unit-price calculation used by both Item Detail and Syndicate live refresh
+ * so list view and detail view never disagree on price.
+ * Prefers in-game orders and matches the cheapest sell's rank/subtype variant.
+ */
+export function computeLiveOrderMetrics(
+  sellOrders: LiveOrder[],
+  buyOrders: LiveOrder[],
+): LiveOrderMetrics {
+  const unitPrice = (order: LiveOrder) => Math.round(order.platinum / Math.max(order.perTrade, 1));
+  const variantOf = (order: LiveOrder) => `${order.rank ?? ""}|${order.subtype ?? ""}`;
+
+  const ingameSells = sellOrders
+    .filter((order) => order.user.status === "ingame")
+    .map((order) => ({ unit: unitPrice(order), variant: variantOf(order), rank: order.rank }))
+    .sort((a, b) => a.unit - b.unit);
+
+  const ingameBuys = buyOrders
+    .filter((order) => order.user.status === "ingame")
+    .map((order) => ({ unit: unitPrice(order), variant: variantOf(order) }));
+
+  // Prefer Rank-0 sells when present (e.g. unranked Syndicate augments / mods) so a lone max-rank listing never skews base price.
+  const rankZeroSells = ingameSells.filter((entry) => entry.rank === 0 || entry.rank === null);
+  const baseSells = rankZeroSells.length > 0 ? rankZeroSells : ingameSells;
+  const cheapest = baseSells[0] ?? null;
+
+  const sameVariantSells = cheapest
+    ? baseSells.filter((entry) => entry.variant === cheapest.variant)
+    : baseSells;
+  const sameVariantBuys = cheapest
+    ? ingameBuys.filter((entry) => entry.variant === cheapest.variant)
+    : ingameBuys;
+
+  const lowestSell = sameVariantSells[0]?.unit ?? null;
+  const nextSell = sameVariantSells.length >= 2 ? sameVariantSells[1].unit : null;
+  const highestBuy =
+    sameVariantBuys.length > 0 ? Math.max(...sameVariantBuys.map((entry) => entry.unit)) : null;
+
+  if (lowestSell === null || nextSell === null) {
+    return { lowestSell, nextSell, highestBuy, spread: null, roiPct: null };
+  }
+
+  const spread = nextSell - lowestSell;
+  const roiPct = lowestSell > 0 ? (spread / lowestSell) * 100 : null;
+  return { lowestSell, nextSell, highestBuy, spread, roiPct };
+}
+
 export function buildWfmWhisper(
   ingameName: string,
   itemName: string,

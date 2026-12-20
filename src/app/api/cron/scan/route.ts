@@ -4,10 +4,11 @@ import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isAuthorizedCronRequest } from "@/lib/cron/auth";
+import { getCachedCatalogItems } from "@/lib/dashboard/catalogCache";
 import { isFodderMod } from "@/lib/dashboard/fodderMods";
 import { findSyndicateMod } from "@/lib/dashboard/syndicates";
 import { pruneSnapshotHistory } from "@/lib/market";
-import { readThresholds, scanOneItem } from "@/lib/scan/scanItem";
+import { readThresholds, scanItemsBatch } from "@/lib/scan/scanItem";
 import type { ScanThresholds } from "@/lib/scan/scanItem";
 import type { Database } from "@/lib/supabase/database.types";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -51,27 +52,14 @@ async function buildPriorityBatch(
   ]);
 
   // Also prioritize all Syndicate augments and casual fodder rare mods (Ducats & Relics are live via /v1/tools/ducats).
+  const catalogItems = await getCachedCatalogItems();
   const syndicateAndModUrls = new Set<string>();
   const existingSet = new Set<string>();
-  const PAGE = 1000;
-  let offset = 0;
-  for (;;) {
-    const { data: itemsPage, error: itemsError } = await supabase
-      .from("items")
-      .select("url_name, item_name")
-      .order("url_name", { ascending: true })
-      .range(offset, offset + PAGE - 1);
-    if (itemsError) {
-      throw new Error(`Failed to resolve priority items: ${itemsError.message}`);
+  for (const item of catalogItems) {
+    existingSet.add(item.url_name);
+    if (findSyndicateMod(item.item_name) || isFodderMod(item.item_name)) {
+      syndicateAndModUrls.add(item.url_name);
     }
-    for (const item of itemsPage ?? []) {
-      existingSet.add(item.url_name);
-      if (findSyndicateMod(item.item_name) || isFodderMod(item.item_name)) {
-        syndicateAndModUrls.add(item.url_name);
-      }
-    }
-    if (!itemsPage || itemsPage.length < PAGE) break;
-    offset += PAGE;
   }
 
   const candidateUrlNames = [
@@ -186,19 +174,12 @@ async function runScanBatch(
     cycleCompleted = true;
   }
 
-  let spreadAlerts = 0;
-  let priceDropAlerts = 0;
-  const errors: string[] = [];
-
-  for (const urlName of [...watchlistBatch, ...generalUrlNames]) {
-    try {
-      const result = await scanOneItem(supabase, urlName, thresholds);
-      if (result.spreadAlert) spreadAlerts += 1;
-      if (result.priceDropAlert) priceDropAlerts += 1;
-    } catch (err) {
-      errors.push(`${urlName}: ${err instanceof Error ? err.message : String(err)}`);
-    }
-  }
+  const batchResult = await scanItemsBatch(
+    supabase,
+    [...watchlistBatch, ...generalUrlNames],
+    thresholds,
+  );
+  const { spreadAlerts, priceDropAlerts, errors } = batchResult;
 
   const { error: cursorUpdateError } = await supabase
     .from("scan_cursor")

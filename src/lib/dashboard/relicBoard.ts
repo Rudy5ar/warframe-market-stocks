@@ -3,6 +3,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getLiveDucatFeed } from "@/lib/wfm/live";
 
+import { getCachedCatalogItems } from "./catalogCache";
 import { RELIC_CATALOG, computeRelicEv } from "./relics";
 import type { RelicEntry } from "./relics";
 import type { RelicBoardRow } from "./types";
@@ -16,21 +17,15 @@ async function loadPartPrices(
   const prices = new Map<string, number | null>();
   const CHUNK = 200;
 
-  const liveDucatFeed = await getLiveDucatFeed();
+  const [liveDucatFeed, catalogItems] = await Promise.all([
+    getLiveDucatFeed(),
+    getCachedCatalogItems(),
+  ]);
 
   // Map url_name -> WFM item id so live /v1/tools/ducats prices cover all Prime drops in 1 call.
   const idByUrl = new Map<string, string>();
-  for (let i = 0; i < urlNames.length; i += CHUNK) {
-    const chunk = urlNames.slice(i, i + CHUNK);
-    if (chunk.length === 0) continue;
-    const { data, error } = await supabase
-      .from("items")
-      .select("id, url_name")
-      .in("url_name", chunk);
-    if (error) throw new Error(`getRelicBoard: ${error.message}`);
-    for (const row of data ?? []) {
-      idByUrl.set(row.url_name, row.id);
-    }
+  for (const row of catalogItems) {
+    idByUrl.set(row.url_name, row.id);
   }
 
   const missingFromLive: string[] = [];

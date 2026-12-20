@@ -96,6 +96,8 @@ export interface SyndicateAugmentRow {
   thumb: string | null;
   lowestSell: number | null;
   highestBuy: number | null;
+  median48h: number | null;
+  volume48h: number | null;
   spread: number | null;
   roiPct: number | null;
   scannedAt: string | null;

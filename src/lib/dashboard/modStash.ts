@@ -6,8 +6,9 @@ import {
   rarityFromTags,
   recommendModAction,
 } from "@/lib/market";
-import { createServiceClient, createUserClient } from "@/lib/supabase/server";
+import { createServiceClient, createUserClient, getAuthUser } from "@/lib/supabase/server";
 
+import { getCachedCatalogItems } from "./catalogCache";
 import { isFodderMod } from "./fodderMods";
 import type { MarketableModRow, ModStashRow } from "./types";
 
@@ -17,40 +18,31 @@ function envFloat(name: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-const ITEMS_PAGE_SIZE = 1000;
-
 async function fetchItemsMeta(
-  supabase: ReturnType<typeof createServiceClient>,
   urlNames: string[],
 ): Promise<Map<string, { itemName: string; thumb: string | null; tags: string[] }>> {
   const map = new Map<string, { itemName: string; thumb: string | null; tags: string[] }>();
   if (urlNames.length === 0) return map;
 
-  const { data, error } = await supabase
-    .from("items")
-    .select("url_name, item_name, thumb, tags")
-    .in("url_name", urlNames);
-
-  if (error) {
-    throw new Error(`Failed to load items for mod stash: ${error.message}`);
-  }
-
-  for (const row of data ?? []) {
-    map.set(row.url_name, {
-      itemName: row.item_name,
-      thumb: row.thumb,
-      tags: row.tags ?? [],
-    });
+  const wanted = new Set(urlNames);
+  const catalogItems = await getCachedCatalogItems();
+  for (const row of catalogItems) {
+    if (wanted.has(row.url_name)) {
+      map.set(row.url_name, {
+        itemName: row.item_name,
+        thumb: row.thumb,
+        tags: row.tags,
+      });
+    }
   }
   return map;
 }
 
 export async function getModStash(): Promise<ModStashRow[]> {
-  const userClient = await createUserClient();
-  const {
-    data: { user },
-  } = await userClient.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return [];
+
+  const userClient = await createUserClient();
 
   const supabase = createServiceClient();
   const minSell = envFloat("MIN_MOD_SELL_PLAT", DEFAULT_MIN_MOD_SELL_PLAT);
@@ -66,7 +58,7 @@ export async function getModStash(): Promise<ModStashRow[]> {
 
   const rows = pins ?? [];
   const urlNames = rows.map((row) => row.url_name);
-  const itemsByUrlName = await fetchItemsMeta(supabase, urlNames);
+  const itemsByUrlName = await fetchItemsMeta(urlNames);
 
   const { data: snapshots, error: snapshotsError } =
     urlNames.length === 0
@@ -115,39 +107,16 @@ export async function getModStash(): Promise<ModStashRow[]> {
 export async function getMarketableMods(limit = 50): Promise<MarketableModRow[]> {
   const supabase = createServiceClient();
   const minSell = envFloat("MIN_MOD_SELL_PLAT", DEFAULT_MIN_MOD_SELL_PLAT);
+  const catalogItems = await getCachedCatalogItems();
 
-  const candidates: {
-    urlName: string;
-    itemName: string;
-    thumb: string | null;
-    tags: string[];
-  }[] = [];
-
-  let pageOffset = 0;
-  for (;;) {
-    const { data, error } = await supabase
-      .from("items")
-      .select("url_name, item_name, thumb, tags")
-      .order("url_name", { ascending: true })
-      .range(pageOffset, pageOffset + ITEMS_PAGE_SIZE - 1);
-
-    if (error) {
-      throw new Error(`getMarketableMods: ${error.message}`);
-    }
-
-    for (const row of data ?? []) {
-      if (!isFodderMod(row.item_name)) continue;
-      candidates.push({
-        urlName: row.url_name,
-        itemName: row.item_name,
-        thumb: row.thumb,
-        tags: row.tags ?? [],
-      });
-    }
-
-    if (!data || data.length < ITEMS_PAGE_SIZE) break;
-    pageOffset += ITEMS_PAGE_SIZE;
-  }
+  const candidates = catalogItems
+    .filter((row) => isFodderMod(row.item_name))
+    .map((row) => ({
+      urlName: row.url_name,
+      itemName: row.item_name,
+      thumb: row.thumb,
+      tags: row.tags,
+    }));
 
   const urlNames = candidates.map((row) => row.urlName);
   const snapshotsByUrlName = new Map<

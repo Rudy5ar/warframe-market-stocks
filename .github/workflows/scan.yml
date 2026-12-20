@@ -1,5 +1,5 @@
-# Primary scan scheduler (free tier). Runs every 2 hours UTC, executing
-# multiple targeted batches focused on Syndicates, Mods, Watchlists, and catalog rotation.
+# Primary scan scheduler (free tier). Runs every 6 hours UTC, executing
+# targeted batches focused on Syndicates, Mods, Watchlists, and catalog rotation.
 # Ducats, Relics, Live Deals, and Item Detail pages are fetched live with caching.
 # Backup: vercel.json daily cron at 06:00 UTC (Hobby 1/day limit).
 #
@@ -8,8 +8,8 @@ name: Scan cron
 
 on:
   schedule:
-    # Every 2 hours UTC
-    - cron: "0 */2 * * *"
+    # Every 6 hours UTC
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
           APP_URL: https://warframe-market-stocks.vercel.app
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          for i in 1 2 3 4; do
+          for i in 1 2; do
             echo "=== Batch $i ==="
             status=$(curl -sS -o /tmp/scan_resp.json -w "%{http_code}" \
               -X POST \

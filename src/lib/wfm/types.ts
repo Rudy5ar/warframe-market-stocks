@@ -51,6 +51,8 @@ export interface WfmStatisticEntry {
   moving_avg?: number;
   donch_top: number;
   donch_bot: number;
+  mod_rank?: number;
+  subtype?: string;
 }
 
 export interface WfmStatisticsWindow {

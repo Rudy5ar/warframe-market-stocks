@@ -7,7 +7,7 @@ import { isAdminUser } from "@/lib/auth/policy";
 import { MAX_MOD_STASH_ITEMS, MAX_WATCHLIST_PINS } from "@/lib/config/limits";
 import { searchCatalog } from "@/lib/dashboard/queries";
 import { fastRefreshTopOrders } from "@/lib/scan/fastSyndicateRefresh";
-import { readThresholds, scanOneItem } from "@/lib/scan/scanItem";
+import { readThresholds, scanItemsBatch } from "@/lib/scan/scanItem";
 import { createServiceClient, createUserClient, getAuthUser } from "@/lib/supabase/server";
 
 const SCAN_CHUNK_MAX = 25;
@@ -83,17 +83,9 @@ export async function scanItemChunk(urlNames: string[]): Promise<ScanChunkResult
 
   const supabase = createServiceClient();
   const thresholds = readThresholds();
-  const failed: string[] = [];
+  const result = await scanItemsBatch(supabase, valid, thresholds);
 
-  for (const urlName of valid) {
-    try {
-      await scanOneItem(supabase, urlName, thresholds);
-    } catch (err) {
-      failed.push(`${urlName}: ${err instanceof Error ? err.message : String(err)}`);
-    }
-  }
-
-  return { scanned: valid.length - failed.length, failed };
+  return { scanned: result.scanned, failed: result.errors };
 }
 
 export async function scanSyndicateMods(urlNames: string[]): Promise<ScanChunkResult> {

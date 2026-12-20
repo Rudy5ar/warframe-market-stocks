@@ -1,8 +1,10 @@
 import "server-only";
 
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
 import { isAuthorizedCronRequest } from "@/lib/cron/auth";
+import { CATALOG_ITEMS_TAG } from "@/lib/dashboard/catalogCache";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getItems } from "@/lib/wfm";
 
@@ -43,6 +45,8 @@ async function handleSyncItems(request: Request): Promise<NextResponse> {
       return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
     }
   }
+
+  revalidateTag(CATALOG_ITEMS_TAG);
 
   return NextResponse.json({ ok: true, count: rows.length });
 }

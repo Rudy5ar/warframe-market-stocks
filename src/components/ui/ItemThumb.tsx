@@ -1,3 +1,5 @@
+import { Package } from "lucide-react";
+
 import { wfmThumbUrl } from "@/lib/format";
 
 export function ItemThumb({
@@ -13,10 +15,12 @@ export function ItemThumb({
   if (!src) {
     return (
       <span
-        className="shrink-0 rounded bg-void-inset"
+        className="inline-flex shrink-0 items-center justify-center rounded bg-void-inset text-platinum-faint/50"
         style={{ width: dim, height: dim }}
         aria-hidden
-      />
+      >
+        <Package size={Math.max(12, Math.round(size * 0.48))} strokeWidth={1.5} />
+      </span>
     );
   }
 

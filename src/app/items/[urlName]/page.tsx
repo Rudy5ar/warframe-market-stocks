@@ -1,10 +1,10 @@
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
 
 import { AlertsTable } from "@/components/AlertsList";
-import { WatchlistToggleButton } from "@/components/WatchlistForms";
+import { ItemWatchlistControl } from "@/components/ItemWatchlistControl";
+import { CopyNameButton } from "@/components/ui/CopyNameButton";
 import { CopyWhisperButton } from "@/components/ui/CopyWhisperButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ItemPreviewThumb } from "@/components/ui/ItemPreviewThumb";
@@ -20,67 +20,35 @@ import {
   wfmItemUrl,
 } from "@/lib/format";
 import { nextSellPrice } from "@/lib/market/spread";
-import { createServiceClient, getAuthUser } from "@/lib/supabase/server";
-import { buildWfmWhisper, getLiveTopOrders } from "@/lib/wfm/live";
+import { buildWfmWhisper, computeLiveOrderMetrics, getLiveTopOrders } from "@/lib/wfm/live";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return [];
+}
 
 interface ItemPageProps {
   params: Promise<{ urlName: string }>;
 }
 
-const STALE_SNAPSHOT_MS = 10 * 60 * 1000;
-
 export default async function ItemDetailPage({ params }: ItemPageProps) {
   const { urlName } = await params;
   const normalized = urlName.trim().toLowerCase();
-  const [item, liveTop, user] = await Promise.all([
+  const [item, liveTop] = await Promise.all([
     getItemDetail(normalized),
     getLiveTopOrders(normalized),
-    getAuthUser(),
   ]);
 
   if (!item) {
     notFound();
   }
 
-  const liveIngameSells = (liveTop?.sell ?? []).filter((o) => o.user.status === "ingame");
-  const liveIngameBuys = (liveTop?.buy ?? []).filter((o) => o.user.status === "ingame");
-  const liveLowestSell = liveIngameSells[0]?.platinum ?? liveTop?.sell[0]?.platinum ?? item.lowestSell;
-  const liveNextSell = liveIngameSells[1]?.platinum ?? null;
-  const liveHighestBuy = liveIngameBuys[0]?.platinum ?? liveTop?.buy[0]?.platinum ?? item.highestBuy;
-  const liveSpread =
-    liveLowestSell !== null && liveNextSell !== null ? liveNextSell - liveLowestSell : item.spread;
-
-  // Keep Supabase fresh whenever a viewed item's stored snapshot is >10 min old.
-  const snapshotAgeMs = item.scannedAt
-    ? Date.now() - new Date(item.scannedAt).getTime()
-    : Number.POSITIVE_INFINITY;
-  if (item.exists && liveTop && liveIngameSells.length > 0 && snapshotAgeMs > STALE_SNAPSHOT_MS) {
-    const roiPct =
-      liveLowestSell && liveSpread !== null && liveLowestSell > 0
-        ? (liveSpread / liveLowestSell) * 100
-        : null;
-    const payload = {
-      url_name: item.urlName,
-      lowest_sell: liveLowestSell,
-      highest_buy: liveHighestBuy,
-      spread: liveSpread,
-      roi_pct: roiPct,
-      median_48h: item.median48h,
-      volume_48h: item.volume48h,
-      scanned_at: liveTop.fetchedAt,
-    };
-    after(async () => {
-      const supabase = createServiceClient();
-      const { error } = await supabase
-        .from("item_snapshots")
-        .upsert(payload, { onConflict: "url_name" });
-      if (error) {
-        console.error(`[item-page] snapshot refresh failed for ${item.urlName}: ${error.message}`);
-      }
-    });
-  }
+  const liveMetrics = liveTop ? computeLiveOrderMetrics(liveTop.sell, liveTop.buy) : null;
+  const liveLowestSell = liveMetrics?.lowestSell ?? liveTop?.sell[0]?.platinum ?? item.lowestSell;
+  const liveHighestBuy = liveMetrics?.highestBuy ?? liveTop?.buy[0]?.platinum ?? item.highestBuy;
+  const liveSpread = liveMetrics?.spread ?? item.spread;
 
   const diffPct =
     liveLowestSell !== null && item.median48h !== null && item.median48h > 0
@@ -140,21 +108,13 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
                   <ExternalLink size={13} strokeWidth={1.75} aria-hidden />
                 </a>
               )}
+              <CopyNameButton value={item.itemName} label="Copy name" />
               <span className="caption-1">Click image to inspect full card</span>
             </div>
           </div>
         </div>
 
-        {user ? (
-          <WatchlistToggleButton urlName={item.urlName} isWatchlisted={item.isWatchlisted} />
-        ) : (
-          <Link
-            href={`/login?next=${encodeURIComponent(`/items/${item.urlName}`)}`}
-            className="desk-interactive inline-flex min-h-10 items-center rounded bg-cyan px-4 text-xs font-semibold text-void hover:bg-cyan-bright"
-          >
-            Sign in to pin
-          </Link>
-        )}
+        <ItemWatchlistControl urlName={item.urlName} />
       </section>
 
       {/* Summary Strip + Recent Price Curve */}
@@ -214,7 +174,7 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
           <h2 className="heading-2">Live sellers on warframe.market</h2>
           {liveTop ? (
             <span className="font-mono-num caption-1">
-              Fetched {formatRelativeTime(liveTop.fetchedAt)} · 60s cache
+              Fetched {formatRelativeTime(liveTop.fetchedAt)} · 5m cache
             </span>
           ) : null}
         </div>
@@ -272,6 +232,59 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
           </TableShell>
         )}
       </section>
+
+      {/* Live Instant Buyers (useful when cashing out Syndicate augments) */}
+      {liveTop && liveTop.buy.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="heading-2">Top instant buyers on warframe.market</h2>
+            <span className="font-mono-num caption-1">
+              Highest live buy orders · 5m cache
+            </span>
+          </div>
+          <TableShell minWidth="480px">
+            <thead>
+              <tr>
+                <Th>Buyer</Th>
+                <Th>Status</Th>
+                <Th align="right">Offer</Th>
+                <Th align="right">Rank</Th>
+                <Th align="right">Qty</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {liveTop.buy.slice(0, 5).map((order) => {
+                const isIngame = order.user.status === "ingame";
+                return (
+                  <Tr key={order.id}>
+                    <td className="px-4 py-3 font-medium text-platinum">
+                      {order.user.ingameName}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`text-xs font-medium ${
+                          isIngame ? "text-teal" : "text-cyan"
+                        }`}
+                      >
+                        {isIngame ? "In game" : "Online (site)"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <PlatValue value={order.platinum} className="font-semibold text-gold" />
+                    </td>
+                    <td className="font-mono-num px-4 py-3 text-right text-platinum-dim">
+                      {order.rank !== null ? `R${order.rank}` : "—"}
+                    </td>
+                    <td className="font-mono-num px-4 py-3 text-right text-platinum-dim">
+                      {order.quantity}
+                    </td>
+                  </Tr>
+                );
+              })}
+            </tbody>
+          </TableShell>
+        </section>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <h2 className="heading-2">Scan history</h2>

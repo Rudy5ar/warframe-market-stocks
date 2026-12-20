@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { getCachedCatalogItems } from "@/lib/dashboard/catalogCache";
 import { findSyndicateMod, SYNDICATES, syndicateSlug } from "@/lib/dashboard/syndicates";
 import type { Database } from "@/lib/supabase/database.types";
 import { wfmRateLimiter } from "@/lib/wfm/rateLimiter";
@@ -32,6 +33,7 @@ interface RawTopResponse {
 export interface FastRefreshedItem {
   urlName: string;
   lowestSell: number | null;
+  topSells: number[];
   highestBuy: number | null;
   spread: number | null;
   roiPct: number | null;
@@ -60,6 +62,7 @@ function sleep(ms: number): Promise<void> {
 
 function computeTopMetrics(payload: RawTopResponse): {
   lowestSell: number | null;
+  topSells: number[];
   highestBuy: number | null;
   spread: number | null;
   roiPct: number | null;
@@ -76,31 +79,37 @@ function computeTopMetrics(payload: RawTopResponse): {
       .map((order) => ({
         unit: Math.round((order.platinum as number) / Math.max(order.perTrade ?? 1, 1)),
         variant: `${order.rank ?? ""}|${order.subtype ?? ""}`,
+        rank: typeof order.rank === "number" ? order.rank : null,
       }));
 
   const sells = toActionable(payload.data?.sell).sort((a, b) => a.unit - b.unit);
   const buys = toActionable(payload.data?.buy);
 
-  const cheapest = sells[0] ?? null;
+  // Prefer Rank-0 sells for unranked Syndicate augments so max-rank outliers never skew base pricing.
+  const rankZeroSells = sells.filter((entry) => entry.rank === 0 || entry.rank === null);
+  const baseSells = rankZeroSells.length > 0 ? rankZeroSells : sells;
+  const cheapest = baseSells[0] ?? null;
+
   const sameVariantSells = cheapest
-    ? sells.filter((entry) => entry.variant === cheapest.variant)
-    : sells;
+    ? baseSells.filter((entry) => entry.variant === cheapest.variant)
+    : baseSells;
   const sameVariantBuys = cheapest
     ? buys.filter((entry) => entry.variant === cheapest.variant)
     : buys;
 
   const lowestSell = sameVariantSells[0]?.unit ?? null;
+  const topSells = sameVariantSells.slice(0, 3).map((entry) => entry.unit);
   const nextSell = sameVariantSells.length >= 2 ? sameVariantSells[1].unit : null;
   const highestBuy =
     sameVariantBuys.length > 0 ? Math.max(...sameVariantBuys.map((entry) => entry.unit)) : null;
 
   if (lowestSell === null || nextSell === null) {
-    return { lowestSell, highestBuy, spread: null, roiPct: null };
+    return { lowestSell, topSells, highestBuy, spread: null, roiPct: null };
   }
 
   const spread = nextSell - lowestSell;
   const roiPct = lowestSell > 0 ? (spread / lowestSell) * 100 : null;
-  return { lowestSell, highestBuy, spread, roiPct };
+  return { lowestSell, topSells, highestBuy, spread, roiPct };
 }
 
 async function fetchOneTopFresh(urlName: string): Promise<FastRefreshedItem> {
@@ -223,37 +232,19 @@ export interface CatalogSyndicateItem {
   syndicateIndices: number[];
 }
 
-export async function loadSyndicateCatalogItems(
-  supabase: SupabaseClient<Database>,
-): Promise<CatalogSyndicateItem[]> {
+export async function loadSyndicateCatalogItems(): Promise<CatalogSyndicateItem[]> {
+  const catalogItems = await getCachedCatalogItems();
   const matched: CatalogSyndicateItem[] = [];
-  const PAGE = 1000;
-  let offset = 0;
 
-  for (;;) {
-    const { data, error } = await supabase
-      .from("items")
-      .select("url_name, item_name")
-      .order("url_name", { ascending: true })
-      .range(offset, offset + PAGE - 1);
-
-    if (error) {
-      throw new Error(`Failed to read catalog items: ${error.message}`);
+  for (const row of catalogItems) {
+    const entry = findSyndicateMod(row.item_name);
+    if (entry) {
+      matched.push({
+        urlName: row.url_name,
+        itemName: row.item_name,
+        syndicateIndices: entry.syndicates,
+      });
     }
-
-    for (const row of data ?? []) {
-      const entry = findSyndicateMod(row.item_name);
-      if (entry) {
-        matched.push({
-          urlName: row.url_name,
-          itemName: row.item_name,
-          syndicateIndices: entry.syndicates,
-        });
-      }
-    }
-
-    if (!data || data.length < PAGE) break;
-    offset += PAGE;
   }
 
   return matched;

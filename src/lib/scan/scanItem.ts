@@ -7,6 +7,7 @@ import {
   PRICE_DROP_RATIO,
   computeMedian48h,
   computeSpreadMetrics,
+  computeVolume48h,
   isPriceDrop,
   isSpreadOpportunity,
 } from "@/lib/market";
@@ -58,26 +59,32 @@ export interface ScannedItemResult {
 
 const STATS_FRESH_MS = 12 * 60 * 60 * 1000;
 
-export async function scanOneItem(
-  supabase: SupabaseClient<Database>,
+export interface ExistingSnapshotMeta {
+  median_48h: number | null;
+  volume_48h: number | null;
+  scanned_at: string;
+}
+
+export interface PreparedScanItem {
+  urlName: string;
+  snapshotRow: Database["public"]["Tables"]["item_snapshots"]["Insert"];
+  spreadAlertRow: Database["public"]["Tables"]["alerts"]["Insert"] | null;
+  priceDropAlertRow: Database["public"]["Tables"]["alerts"]["Insert"] | null;
+}
+
+export async function fetchAndComputeItemScan(
   urlName: string,
   thresholds: ScanThresholds,
-): Promise<ScannedItemResult> {
-  const [orders, existingSnap] = await Promise.all([
-    getItemOrders(urlName),
-    supabase
-      .from("item_snapshots")
-      .select("median_48h, volume_48h, scanned_at")
-      .eq("url_name", urlName)
-      .maybeSingle(),
-  ]);
+  existingSnap: ExistingSnapshotMeta | null,
+): Promise<PreparedScanItem> {
+  const orders = await getItemOrders(urlName);
   const metrics: SpreadMetrics = computeSpreadMetrics(orders);
 
-  let median48h: number | null = existingSnap.data?.median_48h ?? null;
-  let volume48h: number | null = existingSnap.data?.volume_48h ?? null;
+  let median48h: number | null = existingSnap?.median_48h ?? null;
+  let volume48h: number | null = existingSnap?.volume_48h ?? null;
 
-  const statsAgeMs = existingSnap.data?.scanned_at
-    ? Date.now() - new Date(existingSnap.data.scanned_at).getTime()
+  const statsAgeMs = existingSnap?.scanned_at
+    ? Date.now() - new Date(existingSnap.scanned_at).getTime()
     : Number.POSITIVE_INFINITY;
   const needStats =
     thresholds.fetchStats &&
@@ -86,14 +93,11 @@ export async function scanOneItem(
   if (needStats) {
     const stats = await getItemStatistics(urlName);
     median48h = computeMedian48h(stats);
-    volume48h = stats.statistics_closed["48hours"].reduce(
-      (sum, entry) => sum + entry.volume,
-      0,
-    );
+    volume48h = computeVolume48h(stats);
   }
 
   const scannedAt = new Date().toISOString();
-  const snapshotRow = {
+  const snapshotRow: Database["public"]["Tables"]["item_snapshots"]["Insert"] = {
     url_name: urlName,
     lowest_sell: metrics.lowestSell,
     highest_buy: metrics.highestBuy,
@@ -103,20 +107,6 @@ export async function scanOneItem(
     volume_48h: volume48h,
     scanned_at: scannedAt,
   };
-
-  const { error: snapshotError } = await supabase
-    .from("item_snapshots")
-    .upsert(snapshotRow, { onConflict: "url_name" });
-  if (snapshotError) {
-    throw new Error(`Failed to upsert snapshot for ${urlName}: ${snapshotError.message}`);
-  }
-
-  const { error: historyError } = await supabase
-    .from("item_snapshot_history")
-    .insert(snapshotRow);
-  if (historyError) {
-    throw new Error(`Failed to append history for ${urlName}: ${historyError.message}`);
-  }
 
   const spreadAlert = isSpreadOpportunity(
     metrics,
@@ -130,9 +120,8 @@ export async function scanOneItem(
     volume: volume48h,
   });
 
-  if (spreadAlert) {
-    const { error } = await supabase.from("alerts").upsert(
-      {
+  const spreadAlertRow: Database["public"]["Tables"]["alerts"]["Insert"] | null = spreadAlert
+    ? {
         type: "spread",
         url_name: urlName,
         payload: {
@@ -141,30 +130,147 @@ export async function scanOneItem(
           lowest_sell: metrics.lowestSell,
           highest_buy: metrics.highestBuy,
         },
-      },
-      { onConflict: "type,url_name,alert_day", ignoreDuplicates: true },
-    );
-    if (error) {
-      throw new Error(`Failed to write spread alert for ${urlName}: ${error.message}`);
-    }
-  }
+      }
+    : null;
 
-  if (priceDropAlert) {
-    const { error } = await supabase.from("alerts").upsert(
-      {
+  const priceDropAlertRow: Database["public"]["Tables"]["alerts"]["Insert"] | null = priceDropAlert
+    ? {
         type: "price_drop",
         url_name: urlName,
         payload: {
           lowest_sell: metrics.lowestSell,
           median_48h: median48h,
         },
+      }
+    : null;
+
+  return {
+    urlName,
+    snapshotRow,
+    spreadAlertRow,
+    priceDropAlertRow,
+  };
+}
+
+export async function persistPreparedScans(
+  supabase: SupabaseClient<Database>,
+  prepared: PreparedScanItem[],
+): Promise<{ spreadAlerts: number; priceDropAlerts: number }> {
+  if (prepared.length === 0) {
+    return { spreadAlerts: 0, priceDropAlerts: 0 };
+  }
+
+  const snapshotRows = prepared.map((item) => item.snapshotRow);
+  const spreadAlerts = prepared
+    .map((item) => item.spreadAlertRow)
+    .filter((row): row is NonNullable<typeof row> => row !== null);
+  const priceDropAlerts = prepared
+    .map((item) => item.priceDropAlertRow)
+    .filter((row): row is NonNullable<typeof row> => row !== null);
+  const allAlerts = [...spreadAlerts, ...priceDropAlerts];
+
+  const [snapshotRes, historyRes, alertsRes] = await Promise.all([
+    supabase.from("item_snapshots").upsert(snapshotRows, { onConflict: "url_name" }),
+    supabase.from("item_snapshot_history").insert(snapshotRows),
+    allAlerts.length > 0
+      ? supabase
+          .from("alerts")
+          .upsert(allAlerts, { onConflict: "type,url_name,alert_day", ignoreDuplicates: true })
+      : Promise.resolve({ error: null }),
+  ]);
+
+  if (snapshotRes.error) {
+    throw new Error(`Failed to upsert batch snapshots: ${snapshotRes.error.message}`);
+  }
+  if (historyRes.error) {
+    throw new Error(`Failed to append batch history: ${historyRes.error.message}`);
+  }
+  if (alertsRes.error) {
+    throw new Error(`Failed to write batch alerts: ${alertsRes.error.message}`);
+  }
+
+  return {
+    spreadAlerts: spreadAlerts.length,
+    priceDropAlerts: priceDropAlerts.length,
+  };
+}
+
+export async function scanItemsBatch(
+  supabase: SupabaseClient<Database>,
+  urlNames: string[],
+  thresholds: ScanThresholds,
+): Promise<{
+  scanned: number;
+  spreadAlerts: number;
+  priceDropAlerts: number;
+  errors: string[];
+}> {
+  const unique = [...new Set(urlNames)];
+  if (unique.length === 0) {
+    return { scanned: 0, spreadAlerts: 0, priceDropAlerts: 0, errors: [] };
+  }
+
+  const { data: existingRows, error: existingError } = await supabase
+    .from("item_snapshots")
+    .select("url_name, median_48h, volume_48h, scanned_at")
+    .in("url_name", unique);
+  if (existingError) {
+    throw new Error(`Failed to pre-fetch snapshots for scan batch: ${existingError.message}`);
+  }
+
+  const existingByUrl = new Map<string, ExistingSnapshotMeta>(
+    (existingRows ?? []).map((row) => [
+      row.url_name,
+      {
+        median_48h: row.median_48h,
+        volume_48h: row.volume_48h,
+        scanned_at: row.scanned_at,
       },
-      { onConflict: "type,url_name,alert_day", ignoreDuplicates: true },
-    );
-    if (error) {
-      throw new Error(`Failed to write price_drop alert for ${urlName}: ${error.message}`);
+    ]),
+  );
+
+  const prepared: PreparedScanItem[] = [];
+  const errors: string[] = [];
+
+  for (const urlName of unique) {
+    try {
+      const item = await fetchAndComputeItemScan(
+        urlName,
+        thresholds,
+        existingByUrl.get(urlName) ?? null,
+      );
+      prepared.push(item);
+    } catch (err) {
+      errors.push(`${urlName}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
-  return { urlName, spreadAlert, priceDropAlert };
+  const { spreadAlerts, priceDropAlerts } = await persistPreparedScans(supabase, prepared);
+  return {
+    scanned: prepared.length,
+    spreadAlerts,
+    priceDropAlerts,
+    errors,
+  };
+}
+
+export async function scanOneItem(
+  supabase: SupabaseClient<Database>,
+  urlName: string,
+  thresholds: ScanThresholds,
+): Promise<ScannedItemResult> {
+  const { data: existingSnap } = await supabase
+    .from("item_snapshots")
+    .select("median_48h, volume_48h, scanned_at")
+    .eq("url_name", urlName)
+    .maybeSingle();
+
+  const prepared = await fetchAndComputeItemScan(urlName, thresholds, existingSnap ?? null);
+  const { spreadAlerts, priceDropAlerts } = await persistPreparedScans(supabase, [prepared]);
+
+  return {
+    urlName,
+    spreadAlert: spreadAlerts > 0,
+    priceDropAlert: priceDropAlerts > 0,
+  };
 }

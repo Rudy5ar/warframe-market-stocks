@@ -1,197 +1,31 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
 import { HomeWorkbench } from "@/components/HomeWorkbench";
-import { CopyWhisperButton } from "@/components/ui/CopyWhisperButton";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ItemPreviewThumb } from "@/components/ui/ItemPreviewThumb";
-import { PlatValue } from "@/components/ui/PlatValue";
-import { Sparkline } from "@/components/ui/Sparkline";
-import { WfmLink } from "@/components/ui/WfmLink";
+import { SyndicateBrowser } from "@/components/SyndicateBrowser";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { getHomeBriefing } from "@/lib/dashboard";
-import type { DealRow } from "@/lib/dashboard/types";
-import { formatPlatinum, formatRelativeTime } from "@/lib/format";
-import { getAuthUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-function dealTone(deal: DealRow) {
-  const isSpike = deal.call === "spike";
-  const badgeText =
-    deal.diffPct !== null
-      ? isSpike
-        ? `+${deal.diffPct}%`
-        : `${deal.diffPct}%`
-      : isSpike
-        ? "Sell high"
-        : "Cheap";
-  const badgeClass = isSpike ? "text-red" : "text-teal";
-  const sparkClass = isSpike ? "text-red" : "text-teal";
-  const priceClass = isSpike ? "text-gold" : "text-platinum";
-  return { isSpike, badgeText, badgeClass, sparkClass, priceClass };
-}
-
 export default async function HomePage() {
-  const [briefing, user] = await Promise.all([getHomeBriefing(), getAuthUser()]);
+  const briefing = await getHomeBriefing();
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Page Header + Compact Market Summary */}
-      <section className="flex flex-col justify-between gap-4 pb-1 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
-          <h1 className="heading-1">Market desk</h1>
-          <p className="body-1 mt-1.5">
-            Live in-game listings matched against 48h medians on the left, Syndicate, Baro Ducats,
-            Relics, and Mod Stash on the right. Click any thumbnail to inspect the card.
-          </p>
-        </div>
-
-        <Link
-          href="/flips"
-          className="desk-interactive group inline-flex shrink-0 flex-wrap items-center gap-4 border-y border-line/70 py-2.5 hover:border-line-strong"
-        >
-          <span className="inline-flex items-center gap-2 text-xs">
-            <span className="text-platinum-faint">Live</span>
-            <span className="font-mono-num font-semibold text-teal">{briefing.liveCount}</span>
-          </span>
-          <span className="h-3.5 w-px bg-line/70" aria-hidden />
-          <span className="inline-flex items-center gap-2 text-xs">
-            <span className="text-platinum-faint">Cheap</span>
-            <span className="font-mono-num font-semibold text-cyan">{briefing.cheapCount}</span>
-          </span>
-          <span className="h-3.5 w-px bg-line/70" aria-hidden />
-          <span className="inline-flex items-center gap-2 text-xs">
-            <span className="text-platinum-faint">Spiking</span>
-            <span className="font-mono-num font-semibold text-red">{briefing.spikeCount}</span>
-          </span>
-          <ArrowRight
-            size={14}
-            strokeWidth={1.75}
-            className="text-platinum-faint group-hover:text-cyan"
-            aria-hidden
-          />
-        </Link>
+    <div className="flex flex-col gap-8">
+      {/* Primary Hero: Syndicate Standing Cash-Ins */}
+      <section aria-label="Syndicate cash-ins" className="flex flex-col gap-5">
+        <PageHeader
+          title="Syndicate cash-ins"
+          description="Pick your syndicates once to see the highest-plat liquid augments right now. Copy any mod name straight into your Orbiter terminal, or verify the top 12 live."
+        />
+        <SyndicateBrowser sections={briefing.syndicates} initialHidden={[]} compact />
       </section>
 
-      {/* Split-Screen Second-Monitor Layout: Live Deals (Left) + Farming Boards (Right) */}
-      <div className="grid items-start gap-6 xl:grid-cols-[400px_1fr]">
-        <section aria-label="Live deals" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between pb-1">
-            <h2 className="heading-2">Live deals</h2>
-            <Link
-              href="/flips"
-              className="desk-interactive inline-flex items-center gap-1 text-xs font-medium text-cyan hover:text-cyan-bright"
-            >
-              All deals
-              <ArrowRight size={13} strokeWidth={1.75} aria-hidden />
-            </Link>
-          </div>
-
-          {briefing.spotlightDeals.length === 0 ? (
-            <EmptyState>
-              No liquid deals detected right this moment. Open{" "}
-              <Link href="/flips" className="font-semibold text-cyan hover:underline">
-                Deals
-              </Link>{" "}
-              to view all cached bargains and ask spreads.
-            </EmptyState>
-          ) : (
-            <div className="grid divide-y divide-line/60 overflow-hidden rounded border border-line/70 bg-void-raised md:grid-cols-3 md:divide-x md:divide-y-0 xl:grid-cols-1 xl:divide-x-0 xl:divide-y">
-              {briefing.spotlightDeals.map((deal, index) => {
-                const { isSpike, badgeText, badgeClass, sparkClass, priceClass } = dealTone(deal);
-                const isLead = index === 0;
-                return (
-                  <article
-                    key={deal.urlName}
-                    className="flex h-full flex-col justify-between gap-3.5 p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-start gap-3">
-                        <ItemPreviewThumb
-                          urlName={deal.urlName}
-                          itemName={deal.itemName}
-                          thumb={deal.thumb}
-                          size={44}
-                        />
-                        <div className="min-w-0">
-                          <Link
-                            href={`/items/${deal.urlName}`}
-                            className="desk-interactive title-1 block truncate hover:text-cyan"
-                          >
-                            {deal.itemName}
-                          </Link>
-                          <p className="font-mono-num caption-1 mt-0.5 truncate">
-                            {deal.median48h !== null
-                              ? `avg ${formatPlatinum(Math.round(deal.median48h))} · `
-                              : ""}
-                            {deal.volume48h} vol
-                            {deal.isLive ? ` · ${formatRelativeTime(deal.scannedAt)}` : ""}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span
-                        className={`font-mono-num shrink-0 text-xs font-semibold ${badgeClass}`}
-                      >
-                        {badgeText}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-3 border-y border-line/45 py-2.5">
-                      <PlatValue
-                        value={deal.lowestSell}
-                        className={`text-2xl font-bold ${priceClass}`}
-                      />
-                      {deal.sparkline && deal.sparkline.length >= 2 ? (
-                        <Sparkline values={deal.sparkline} className={`h-8 w-24 ${sparkClass}`} />
-                      ) : (
-                        <div className="text-right">
-                          <div className={`font-mono-num text-xs font-semibold ${sparkClass}`}>
-                            {deal.diffPlat !== null
-                              ? `${deal.diffPlat > 0 ? "+" : ""}${deal.diffPlat}p`
-                              : "—"}
-                          </div>
-                          <div className="caption-1 max-w-[140px] truncate">
-                            {deal.isLive && deal.sellerName
-                              ? deal.sellerName
-                              : isSpike
-                                ? "Above 48h avg"
-                                : "Below 48h avg"}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {deal.whisper ? (
-                        <div className="flex-1">
-                          <CopyWhisperButton
-                            whisper={deal.whisper}
-                            prominent={isLead}
-                            compact={!isLead}
-                            fullWidth
-                          />
-                        </div>
-                      ) : null}
-                      <WfmLink urlName={deal.urlName} itemName={deal.itemName} label="WFM" />
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        <HomeWorkbench
-          syndicates={briefing.syndicates}
-          ducatJunk={briefing.ducatJunk}
-          ducatSell={briefing.ducatSell}
-          relics={briefing.relics}
-          stashListMods={briefing.stashListMods}
-          fodderMods={briefing.fodderMods}
-          signedIn={Boolean(user)}
-        />
-      </div>
+      {/* Secondary Desk: Baro Ducats, Unvaulted Relics, and Rank-Filtered Live Deals */}
+      <HomeWorkbench
+        ducatJunk={briefing.ducatJunk}
+        ducatSell={briefing.ducatSell}
+        relics={briefing.relics}
+        liveDeals={briefing.liveDeals}
+      />
     </div>
   );
 }

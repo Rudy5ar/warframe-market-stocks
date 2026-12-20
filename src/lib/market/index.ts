@@ -10,6 +10,8 @@ export {
   PRICE_DROP_RATIO,
   DEFAULT_MIN_SNIPE_VOLUME,
   computeMedian48h,
+  computeVolume48h,
+  filterBaseRankStatEntries,
   isPriceDrop,
 } from "./priceDrop";
 export type { PriceDropOptions } from "./priceDrop";

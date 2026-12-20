@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -63,10 +64,16 @@ export async function createUserClient() {
   });
 }
 
-export async function getAuthUser() {
+export const getAuthUser = cache(async () => {
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore.getAll().some((cookie) => cookie.name.startsWith("sb-"));
+  if (!hasAuthCookie) {
+    return null;
+  }
+
   const supabase = await createUserClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   return user;
-}
+});

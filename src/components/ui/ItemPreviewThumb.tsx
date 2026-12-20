@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ExternalLink, Maximize2, X } from "lucide-react";
+import { BookOpen, ExternalLink, Maximize2, Package, X } from "lucide-react";
 
 import { DucatValue } from "@/components/ui/PlatValue";
 import { wfmItemUrl, wfmThumbUrl } from "@/lib/format";
@@ -96,7 +96,12 @@ export function ItemPreviewThumb({
             className="h-full w-full object-contain p-1"
           />
         ) : (
-          <span className="block h-full w-full bg-void-inset" aria-hidden />
+          <span
+            className="flex h-full w-full items-center justify-center bg-void-inset text-platinum-faint/50"
+            aria-hidden
+          >
+            <Package size={Math.max(14, Math.round(size * 0.45))} strokeWidth={1.5} />
+          </span>
         )}
         <span
           aria-hidden
@@ -182,6 +187,7 @@ export function ItemPreviewThumb({
           <div className="flex flex-wrap items-center justify-between gap-2 bg-void-inset px-5 py-3 text-xs">
             <Link
               href={`/items/${urlName}`}
+              prefetch={false}
               onClick={() => setOpen(false)}
               className="desk-interactive inline-flex min-h-9 items-center rounded bg-cyan px-3.5 font-semibold text-void hover:bg-cyan-bright"
             >

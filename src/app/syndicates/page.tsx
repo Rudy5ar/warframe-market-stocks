@@ -32,7 +32,7 @@ export default async function SyndicatesPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Syndicate augments"
-        description="All 198 base syndicate augments auto-refreshed every 30 minutes via live top orders, sorted by current in-game sell. Click Verify top 12 live to re-check a syndicate in 4 seconds."
+        description="Pick your syndicates once (saved locally) to see the highest-plat liquid augments right now. Use Verify top 12 live to sync the top rows directly against warframe.market."
       />
 
       {noData ? (

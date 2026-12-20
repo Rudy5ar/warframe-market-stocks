@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,7 +9,6 @@ import {
   Coins,
   Gem,
   Layers,
-  LayoutDashboard,
   LogIn,
   LogOut,
   Menu,
@@ -23,36 +22,33 @@ import { ItemSearch } from "@/components/ItemSearch";
 import { ScanStatusBadge } from "@/components/ScanStatusBadge";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { signOut } from "@/lib/auth/actions";
+import { createBrowserClient } from "@/lib/supabase/browser";
 import type { ScanStatus } from "@/lib/supabase/database.types";
 
 const PRIMARY_LINKS = [
-  { href: "/", label: "Desk", icon: LayoutDashboard },
-  { href: "/flips", label: "Deals", icon: Sparkles },
-  { href: "/syndicates", label: "Syndicates", icon: Shield },
+  { href: "/", matchPrefix: "/syndicates", label: "Syndicates", icon: Shield },
   { href: "/ducats", label: "Ducats", icon: Coins },
   { href: "/relics", label: "Relics", icon: Gem },
+  { href: "/flips", label: "Deals", icon: Sparkles },
   { href: "/mods", label: "Mods", icon: Layers },
-  { href: "/watchlist", label: "Watchlist", icon: Star },
-  { href: "/alerts", label: "Alerts", icon: Bell },
 ] as const;
 
 const DRAWER_GROUPS = [
   {
-    label: "Session",
-    links: [
-      { href: "/", label: "Desk", icon: LayoutDashboard },
-      { href: "/flips", label: "Deals", icon: Sparkles },
-      { href: "/watchlist", label: "Watchlist", icon: Star },
-      { href: "/alerts", label: "Alerts", icon: Bell },
-    ],
-  },
-  {
     label: "Farming",
     links: [
-      { href: "/syndicates", label: "Syndicates", icon: Shield },
+      { href: "/", label: "Syndicates", icon: Shield },
       { href: "/ducats", label: "Baro Ducats", icon: Coins },
       { href: "/relics", label: "Relics", icon: Gem },
       { href: "/mods", label: "Mod Stash", icon: Layers },
+    ],
+  },
+  {
+    label: "Market",
+    links: [
+      { href: "/flips", label: "Deals", icon: Sparkles },
+      { href: "/watchlist", label: "Watchlist", icon: Star },
+      { href: "/alerts", label: "Alerts", icon: Bell },
     ],
   },
   {
@@ -61,93 +57,76 @@ const DRAWER_GROUPS = [
   },
 ] as const;
 
-function isRouteActive(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+function isRouteActive(pathname: string, href: string, matchPrefix?: string): boolean {
+  if (href === "/") {
+    return (
+      pathname === "/" ||
+      (matchPrefix ? pathname === matchPrefix || pathname.startsWith(`${matchPrefix}/`) : false)
+    );
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function SiteHeaderBar({
   status,
   lastRunLabel,
-  userEmail,
+  userEmail: initialUserEmail = null,
 }: {
   status: ScanStatus;
   lastRunLabel: string;
-  userEmail: string | null;
+  userEmail?: string | null;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(initialUserEmail);
   const loginHref = `/login?next=${encodeURIComponent(pathname || "/")}`;
-  const statusActive = isRouteActive(pathname, "/status");
+
+  useEffect(() => {
+    let active = true;
+    const supabase = createBrowserClient();
+
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      if (active) {
+        setUserEmail(session?.user?.email ?? null);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) {
+        setUserEmail(session?.user?.email ?? null);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-rail">
-      {/* Tier 1: Quiet Status & Account Strip */}
-      <div className="hidden border-b border-line/50 bg-void-inset sm:block">
-        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
-            <span className="caption-1 font-medium text-platinum-dim">Warframe.market · PC</span>
-            <Link
-              href="/status"
-              aria-current={statusActive ? "page" : undefined}
-              className={`desk-interactive inline-flex items-center gap-2 text-xs ${
-                statusActive ? "text-cyan" : "text-platinum-faint hover:text-platinum"
-              }`}
-              title="View catalog scan status"
-            >
-              <ScanStatusBadge status={status} compact />
-              <span className="font-mono-num">updated {lastRunLabel}</span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {userEmail ? (
-              <>
-                <span
-                  className="max-w-[200px] truncate text-xs text-platinum-dim"
-                  title={userEmail}
-                >
-                  {userEmail}
-                </span>
-                <form action={signOut}>
-                  <button
-                    type="submit"
-                    className="desk-interactive inline-flex items-center gap-1 text-xs font-medium text-platinum-faint hover:text-cyan"
-                  >
-                    <LogOut size={12} strokeWidth={1.75} aria-hidden />
-                    Sign out
-                  </button>
-                </form>
-              </>
-            ) : (
-              <Link
-                href={loginHref}
-                className="desk-interactive inline-flex items-center gap-1.5 text-xs font-medium text-cyan hover:text-cyan-bright"
-              >
-                <LogIn size={12} strokeWidth={1.75} aria-hidden />
-                Sign in for Watchlist &amp; Stash
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Tier 2: Main Navigation Bar */}
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-rail/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-6">
+        <div className="flex min-w-0 items-center gap-5">
           <Link
             href="/"
             onClick={() => setOpen(false)}
             className="desk-interactive flex shrink-0 items-center gap-2.5 rounded py-1 hover:opacity-90"
           >
-            <BrandMark size={28} />
+            <BrandMark size={26} />
             <span className="font-display text-base font-bold tracking-tight text-platinum">
-              Tenno <span className="text-cyan">Desk</span>
+              Tenno <span className="text-gold">Desk</span>
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {PRIMARY_LINKS.map((link) => {
-              const active = isRouteActive(pathname, link.href);
+              const active = isRouteActive(
+                pathname,
+                link.href,
+                "matchPrefix" in link ? link.matchPrefix : undefined,
+              );
               return (
                 <Link
                   key={link.href}
@@ -166,14 +145,47 @@ export function SiteHeaderBar({
           </nav>
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3 xl:flex-initial">
-          <div className="min-w-0 flex-1 sm:max-w-[260px] xl:w-60 xl:flex-initial">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-2.5 lg:flex-initial">
+          <div className="min-w-0 flex-1 sm:max-w-[240px] lg:w-56 lg:flex-initial">
             <ItemSearch />
+          </div>
+
+          <div className="hidden items-center gap-2 lg:flex">
+            {userEmail ? (
+              <>
+                <Link
+                  href="/watchlist"
+                  className="desk-interactive inline-flex h-9 items-center gap-1.5 rounded px-2.5 text-xs font-medium text-platinum-dim hover:bg-void-raised hover:text-platinum"
+                  title={userEmail}
+                >
+                  <Star size={13} strokeWidth={1.75} aria-hidden />
+                  Watchlist
+                </Link>
+                <form action={signOut}>
+                  <button
+                    type="submit"
+                    className="desk-interactive inline-flex h-9 items-center gap-1 rounded px-2.5 text-xs font-medium text-platinum-faint hover:bg-void-raised hover:text-cyan"
+                    title={`Sign out (${userEmail})`}
+                  >
+                    <LogOut size={13} strokeWidth={1.75} aria-hidden />
+                    Sign out
+                  </button>
+                </form>
+              </>
+            ) : (
+              <Link
+                href={loginHref}
+                className="desk-interactive inline-flex h-9 items-center gap-1.5 rounded bg-void-raised px-3 text-xs font-medium text-platinum-dim hover:bg-void-panel hover:text-cyan"
+              >
+                <LogIn size={13} strokeWidth={1.75} aria-hidden />
+                Sign in
+              </Link>
+            )}
           </div>
 
           <button
             type="button"
-            className="desk-interactive inline-flex h-11 w-11 shrink-0 items-center justify-center rounded bg-void-raised text-platinum-dim hover:bg-void-panel hover:text-platinum xl:hidden"
+            className="desk-interactive inline-flex h-10 w-10 shrink-0 items-center justify-center rounded bg-void-raised text-platinum-dim hover:bg-void-panel hover:text-platinum lg:hidden"
             aria-expanded={open}
             aria-label={open ? "Close navigation" : "Open navigation"}
             onClick={() => setOpen((value) => !value)}
@@ -190,7 +202,7 @@ export function SiteHeaderBar({
       {open ? (
         <nav
           aria-label="Mobile navigation"
-          className="bg-void-inset px-4 py-4 sm:px-6 xl:hidden"
+          className="border-t border-line/60 bg-void-inset px-4 py-4 sm:px-6 lg:hidden"
         >
           <div className="mx-auto grid max-w-[1440px] gap-4 sm:grid-cols-3">
             {DRAWER_GROUPS.map((group) => (
@@ -205,14 +217,14 @@ export function SiteHeaderBar({
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setOpen(false)}
-                      className={`desk-interactive flex min-h-11 items-center gap-2.5 rounded px-3 py-2 text-sm font-medium ${
+                      className={`desk-interactive flex min-h-10 items-center gap-2.5 rounded px-3 py-2 text-sm font-medium ${
                         active
                           ? "bg-void-panel text-cyan"
                           : "text-platinum-dim hover:bg-void-raised hover:text-platinum"
                       }`}
                     >
                       <Icon
-                        size={16}
+                        size={15}
                         strokeWidth={1.75}
                         className={active ? "text-cyan" : "text-platinum-faint"}
                         aria-hidden
@@ -225,23 +237,23 @@ export function SiteHeaderBar({
             ))}
           </div>
 
-          <div className="mx-auto mt-4 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-line/50 pt-4 sm:hidden">
+          <div className="mx-auto mt-4 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-line/50 pt-4">
             <Link
               href="/status"
               onClick={() => setOpen(false)}
-              className="desk-interactive inline-flex min-h-11 items-center gap-2 text-xs text-platinum-dim hover:text-cyan"
+              className="desk-interactive inline-flex min-h-9 items-center gap-2 text-xs text-platinum-dim hover:text-cyan"
             >
-              <ScanStatusBadge status={status} />
-              <span className="font-mono-num">{lastRunLabel}</span>
+              <ScanStatusBadge status={status} compact />
+              <span className="font-mono-num">updated {lastRunLabel}</span>
             </Link>
 
             {userEmail ? (
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="desk-interactive inline-flex min-h-11 items-center gap-1.5 rounded bg-void-raised px-3 text-xs font-medium text-platinum-dim hover:bg-void-panel hover:text-platinum"
+                  className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded bg-void-raised px-3 text-xs font-medium text-platinum-dim hover:bg-void-panel hover:text-platinum"
                 >
-                  <LogOut size={14} strokeWidth={1.75} aria-hidden />
+                  <LogOut size={13} strokeWidth={1.75} aria-hidden />
                   Sign out
                 </button>
               </form>
@@ -249,9 +261,9 @@ export function SiteHeaderBar({
               <Link
                 href={loginHref}
                 onClick={() => setOpen(false)}
-                className="desk-interactive inline-flex min-h-11 items-center gap-1.5 rounded bg-cyan/15 px-4 text-xs font-semibold text-cyan hover:bg-cyan/25"
+                className="desk-interactive inline-flex min-h-9 items-center gap-1.5 rounded bg-cyan/15 px-3.5 text-xs font-semibold text-cyan hover:bg-cyan/25"
               >
-                <LogIn size={14} strokeWidth={1.75} aria-hidden />
+                <LogIn size={13} strokeWidth={1.75} aria-hidden />
                 Sign in
               </Link>
             )}
