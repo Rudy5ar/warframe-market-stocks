@@ -76,7 +76,7 @@ export function ItemSearch() {
           onFocus={() => hits.length > 0 && setOpen(true)}
           placeholder="Search items…"
           autoComplete="off"
-          className="desk-interactive h-8 w-full rounded border border-line bg-void-inset pr-2.5 pl-8 text-xs text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-gold/70 focus:outline-none"
+          className="desk-interactive h-8 w-full rounded border border-line bg-void-inset pr-2.5 pl-8 text-xs text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-cyan/70 focus:outline-none"
         />
       </form>
       {open && hits.length > 0 ? (

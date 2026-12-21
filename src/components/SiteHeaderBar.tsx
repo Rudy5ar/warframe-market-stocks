@@ -114,7 +114,7 @@ export function SiteHeaderBar({
                   {active ? (
                     <span
                       aria-hidden
-                      className="absolute right-2.5 bottom-0 left-2.5 h-[2px] bg-gold"
+                      className="absolute right-2.5 bottom-0 left-2.5 h-[2px] bg-cyan"
                     />
                   ) : null}
                 </Link>
@@ -191,7 +191,7 @@ export function SiteHeaderBar({
                   onClick={() => setOpen(false)}
                   className={`desk-interactive flex h-9 items-center rounded px-2.5 text-xs font-medium ${
                     active
-                      ? "bg-void-panel text-gold"
+                      ? "bg-void-panel text-cyan"
                       : "text-platinum-dim hover:bg-void-raised hover:text-platinum"
                   }`}
                 >

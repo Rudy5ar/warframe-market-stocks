@@ -67,7 +67,7 @@ export function HomeWorkbench({
                 {active ? (
                   <span
                     aria-hidden
-                    className="absolute right-2.5 bottom-0 left-2.5 h-[2px] bg-gold"
+                    className="absolute right-2.5 bottom-0 left-2.5 h-[2px] bg-cyan"
                   />
                 ) : null}
               </button>
@@ -77,7 +77,7 @@ export function HomeWorkbench({
 
         <Link
           href={activeMeta.href}
-          className="desk-interactive inline-flex h-8 items-center gap-1 text-xs text-platinum-dim hover:text-gold"
+          className="desk-interactive inline-flex h-8 items-center gap-1 text-xs text-platinum-dim hover:text-cyan"
         >
           {activeMeta.cta}
           <ArrowRight size={12} strokeWidth={1.75} aria-hidden />

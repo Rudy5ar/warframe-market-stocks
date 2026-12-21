@@ -25,7 +25,7 @@ export function FilterInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="desk-interactive h-8 w-full rounded border border-line bg-void-inset pr-7 pl-8 text-xs text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-gold/70 focus:outline-none"
+        className="desk-interactive h-8 w-full rounded border border-line bg-void-inset pr-7 pl-8 text-xs text-platinum placeholder:text-platinum-faint hover:border-line-strong focus:border-cyan/70 focus:outline-none"
       />
       {value ? (
         <button

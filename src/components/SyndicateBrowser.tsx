@@ -394,7 +394,7 @@ export function SyndicateBrowser({
                 }
                 className={`desk-interactive inline-flex h-8 items-center gap-2 rounded border px-2.5 text-xs ${
                   isActive
-                    ? "border-gold/50 bg-void-panel text-platinum"
+                    ? "border-cyan/50 bg-void-panel text-platinum"
                     : "border-line bg-void-inset text-platinum-faint hover:border-line-strong hover:text-platinum-dim"
                 }`}
               >
@@ -402,7 +402,7 @@ export function SyndicateBrowser({
                 {topMod?.lowestSell != null ? (
                   <span
                     className={`font-mono-num text-[11px] ${
-                      isActive ? "text-gold" : "text-platinum-faint"
+                      isActive ? "text-cyan" : "text-platinum-faint"
                     }`}
                   >
                     {topMod.lowestSell}p
@@ -418,7 +418,7 @@ export function SyndicateBrowser({
             type="button"
             onClick={() => applyPreset("left3")}
             className={`desk-interactive hover:text-platinum ${
-              isLeft3Active ? "font-semibold text-gold" : "text-platinum-faint"
+              isLeft3Active ? "font-semibold text-cyan" : "text-platinum-faint"
             }`}
           >
             Left 3
@@ -428,7 +428,7 @@ export function SyndicateBrowser({
             type="button"
             onClick={() => applyPreset("right3")}
             className={`desk-interactive hover:text-platinum ${
-              isRight3Active ? "font-semibold text-gold" : "text-platinum-faint"
+              isRight3Active ? "font-semibold text-cyan" : "text-platinum-faint"
             }`}
           >
             Right 3
@@ -438,7 +438,7 @@ export function SyndicateBrowser({
             type="button"
             onClick={() => applyPreset("all")}
             className={`desk-interactive hover:text-platinum ${
-              isAll6Active ? "font-semibold text-gold" : "text-platinum-faint"
+              isAll6Active ? "font-semibold text-cyan" : "text-platinum-faint"
             }`}
           >
             All 6
@@ -537,7 +537,7 @@ export function SyndicateBrowser({
           ) : (
             <Link
               href="/syndicates"
-              className="desk-interactive text-xs text-platinum-dim hover:text-gold"
+              className="desk-interactive text-xs text-platinum-dim hover:text-cyan"
             >
               All {filteredUnified.length} →
             </Link>
@@ -558,7 +558,7 @@ export function SyndicateBrowser({
             type="button"
             onClick={handleVerifyLeaderboard}
             disabled={verifyingKey !== null || filteredUnified.length === 0}
-            className="desk-interactive inline-flex h-8 items-center gap-1.5 rounded bg-gold px-3 text-xs font-semibold text-void hover:bg-gold-bright disabled:opacity-50"
+            className="desk-interactive inline-flex h-8 items-center gap-1.5 rounded bg-cyan px-3 text-xs font-semibold text-void hover:bg-cyan-bright disabled:opacity-50"
           >
             {verifyingKey === "leaderboard" ? (
               <>
@@ -579,7 +579,7 @@ export function SyndicateBrowser({
           <button
             type="button"
             onClick={() => applyPreset("all")}
-            className="font-medium text-gold hover:underline"
+            className="font-medium text-cyan hover:underline"
           >
             Show all 6
           </button>
@@ -594,7 +594,7 @@ export function SyndicateBrowser({
                 setQuery("");
                 setMinVol(0);
               }}
-              className="font-medium text-gold hover:underline"
+              className="font-medium text-cyan hover:underline"
             >
               Reset filters
             </button>

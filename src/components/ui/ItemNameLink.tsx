@@ -19,7 +19,7 @@ export function ItemNameLink({
       <Link
         href={`/items/${urlName}`}
         prefetch={false}
-        className="desk-interactive flex min-w-0 flex-col text-platinum hover:text-gold"
+        className="desk-interactive flex min-w-0 flex-col text-platinum hover:text-cyan"
       >
         <span className="truncate font-medium">{name}</span>
         {orphan ? (

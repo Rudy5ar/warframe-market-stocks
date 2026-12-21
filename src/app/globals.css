@@ -1,33 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  /* Neutral graphite ground — no blue tint, no neon glow */
-  --void: #111113;
-  --rail: #151517;
-  --void-raised: #18181b;
-  --void-panel: #222226;
-  --void-inset: #131316;
-  --line: #27272c;
-  --line-strong: #38383f;
+  /* Cool slate-graphite ground — subtle blue undertone, easy on the eyes */
+  --void: #0f131a;
+  --rail: #131821;
+  --void-raised: #161c26;
+  --void-panel: #1e2633;
+  --void-inset: #11161e;
+  --line: #232c3b;
+  --line-strong: #323f54;
 
-  /* Bone-white & neutral gray ink ramp */
-  --platinum: #ededeb;
-  --platinum-dim: #9e9d99;
-  --platinum-faint: #6f6e6a;
+  /* Cool silver-slate ink ramp — all >= 4.5:1 AA on ground and raised surfaces */
+  --platinum: #e6ecf4;
+  --platinum-dim: #9aa7ba;
+  --platinum-faint: #7989a0;
 
-  /* Single primary accent (Orokin Gold) + restrained semantic tones */
-  --cyan: #d8b35a;
-  --cyan-bright: #e6c675;
-  --cyan-dim: #66542a;
-  --gold: #d8b35a;
-  --gold-bright: #e6c675;
-  --gold-dim: #66542a;
-  --teal: #5cb88a;
-  --teal-dim: #244a38;
-  --amber: #d49b4b;
-  --amber-dim: #5e4420;
-  --red: #d46a6a;
-  --red-dim: #5e2c2c;
+  /* Calm steel-blue primary accent + glacier-blue highlight + restrained semantic tones */
+  --cyan: #6ea8d8;
+  --cyan-bright: #8cc0e8;
+  --cyan-dim: #2b4a66;
+  --gold: #84b4e0;
+  --gold-bright: #a3cbf0;
+  --gold-dim: #2f4d69;
+  --teal: #5cb896;
+  --teal-dim: #234a3c;
+  --amber: #c99a6b;
+  --amber-dim: #543f2a;
+  --red: #d47479;
+  --red-dim: #5c2e31;
 
   --background: var(--void);
   --foreground: var(--platinum);
@@ -83,18 +83,18 @@
     background-color: var(--void);
     color: var(--platinum);
     font-family: var(--font-sans);
-    caret-color: var(--gold);
+    caret-color: var(--cyan);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: rgb(216 179 90 / 0.24);
+    background: rgb(110 168 216 / 0.24);
     color: var(--platinum);
   }
 
   :focus-visible {
-    outline: 1.5px solid var(--gold);
+    outline: 1.5px solid var(--cyan);
     outline-offset: 2px;
   }
 
@@ -190,7 +190,7 @@
   top: 0.5rem;
   z-index: 60;
   border-radius: 0.25rem;
-  background: var(--gold);
+  background: var(--cyan);
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 600;

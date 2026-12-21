@@ -16,7 +16,7 @@ export function FilterChip({
       aria-current={active ? "true" : undefined}
       className={`desk-interactive inline-flex h-7 items-center rounded border px-2.5 text-xs font-medium ${
         active
-          ? "border-gold/50 bg-void-panel text-platinum"
+          ? "border-cyan/50 bg-void-panel text-platinum"
           : "border-transparent text-platinum-dim hover:bg-void-raised hover:text-platinum"
       }`}
     >
